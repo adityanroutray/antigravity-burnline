@@ -2,7 +2,8 @@
   <img src="assets/logo.svg" width="64" height="64" alt="Antigravity Burnline logo" />
   <h1>Antigravity Burnline</h1>
   <p>A tiny local plugin for Google Antigravity that tells you if your 5-hour and weekly quota will last until reset.</p>
-  <p><strong>0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
+  <p><strong>v1.0.0 &middot; 0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
+  <p><a href="https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0">Download v1.0.0 ZIP</a></p>
 </div>
 
 <p align="center">
