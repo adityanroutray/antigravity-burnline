@@ -69,12 +69,22 @@ Overlays (both the `Relaunch` button and the `DevToolsActivePort` lookup) are ma
 
 Requires **Node 22.5+** (uses built-in `node:sqlite`, no `npm install`).
 
+### Easiest way (let Antigravity install it)
+
+Paste this into your Antigravity chat:
+
+> Install the Antigravity Burnline plugin from https://github.com/adityanroutray/antigravity-burnline
+
+Then click the **three dots (`...`) -> Plugins -> Burnline** to open it.
+
+### Manual install
+
+Tested on **macOS**. You can also download the [v1.0.0 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0) and unzip it into `~/.gemini/config/plugins/`.
+
 ```bash
 git clone https://github.com/adityanroutray/antigravity-burnline.git
 ln -s "$(pwd)/antigravity-burnline" ~/.gemini/config/plugins/antigravity-meter
 ```
-
-Tested on **macOS**. You can also download the [v1.0.0 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0) and unzip it into `~/.gemini/config/plugins/`.
 
 On Windows (untested, PowerShell as Administrator or with Developer Mode enabled):
 
@@ -83,7 +93,7 @@ git clone https://github.com/adityanroutray/antigravity-burnline.git
 New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.gemini\config\plugins\antigravity-meter" -Target "$PWD\antigravity-burnline"
 ```
 
-Then enable **Antigravity Burnline** under **Customizations -> Installed** and open the **Burnline** tab in the right sidebar.
+Then click the **three dots (`...`) -> Plugins -> Burnline** to open it.
 
 ## Privacy and notes
 
@@ -101,7 +111,7 @@ node --test sidecars/panel/burnline.test.mjs
 ## Roadmap
 
 - Standalone macOS app (no debug port needed, stays available alongside a normal Antigravity launch).
-- Windows and Linux support and testing (including overlay paths and relaunch).
+- Windows support and testing (including overlay paths and relaunch).
 
 ## Questions and feature requests
 
