@@ -31,6 +31,8 @@ export class CdpOverlay {
     this.seq = 1;
     this.pending = new Map();
     this.injected = false;
+    this.portReachable = false;
+    this.connecting = null;
   }
 
   readPort() {
@@ -50,8 +52,10 @@ export class CdpOverlay {
       const t = setTimeout(() => ctrl.abort(), 1500);
       const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: ctrl.signal });
       clearTimeout(t);
-      if (!res.ok) return null;
-      const list = await res.json();
+      const list = res.ok ? await res.json() : null;
+      // DevToolsActivePort is left behind after exit, so only trust a port that answers.
+      this.portReachable = Array.isArray(list);
+      if (!this.portReachable) return null;
       return (
         list.find(
           (item) =>
@@ -61,6 +65,7 @@ export class CdpOverlay {
         ) || null
       );
     } catch {
+      this.portReachable = false;
       return null;
     }
   }
@@ -76,9 +81,18 @@ export class CdpOverlay {
     this.pending.clear();
   }
 
-  async ensureConnected() {
+  ensureConnected() {
+    // The panel poll and the overlay tick can overlap; share one attempt between them.
+    if (!this.connecting) {
+      this.connecting = this.connect().finally(() => { this.connecting = null; });
+    }
+    return this.connecting;
+  }
+
+  async connect() {
     const port = this.readPort();
     if (!port) {
+      this.portReachable = false;
       this.close();
       return false;
     }
@@ -107,11 +121,12 @@ export class CdpOverlay {
       });
       ws.addEventListener('error', () => {
         clearTimeout(timeout);
-        this.close();
+        if (this.ws === ws) this.close();
         resolve(false);
       });
       ws.addEventListener('close', () => {
-        this.close();
+        // Ignore a late close from a socket that has already been replaced.
+        if (this.ws === ws) this.close();
       });
       ws.addEventListener('message', (ev) => {
         try {

@@ -1821,7 +1821,8 @@
       const levelFor = makeLevelFn(cells.filter((c) => !c.isFuture && !c.isPad).map((c) => c.entry?.tokens || 0));
       const colTemplate = `repeat(${numWeeks}, var(--hm-sz, 11px))`;
       const prevScrollLeft = document.getElementById('hmScrollBox')?.scrollLeft;
-      const keepPos = typeof prevScrollLeft === 'number' && state.selectedUsageKey;
+      // Keep the user's scroll position across polls; only jump to the end on first show or year change.
+      const keepPos = typeof prevScrollLeft === 'number' && state.hmScrolledYear === yr;
       const yearsHtml = `<div class="hm-years">${years.map((y) =>
         `<button type="button" class="hm-year-btn${y === yr ? ' active' : ''}" data-year="${y}">${y}</button>`
       ).join('')}</div>`;
@@ -1875,6 +1876,8 @@
       }
       if (scroller) {
         scroller.scrollLeft = keepPos ? prevScrollLeft : scroller.scrollWidth;
+        // clientWidth is 0 while the Usage tab is hidden, so the first jump has not happened yet.
+        state.hmScrolledYear = scroller.clientWidth ? yr : null;
       }
 
       axisEl.innerHTML = '';

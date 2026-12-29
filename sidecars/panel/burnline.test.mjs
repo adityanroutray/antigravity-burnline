@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBurnline, recordQuotaSample, computeRecentBurnRate, computeDailyUsedPct, computePoolRatioFromSamples } from './collector.mjs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { CdpOverlay } from './cdp.mjs';
+import { MeterCollector, computeBurnline, recordQuotaSample, computeRecentBurnRate, computeDailyUsedPct, computePoolRatioFromSamples } from './collector.mjs';
 
 const M = 60_000;
 const H = 3600_000;
@@ -352,4 +357,129 @@ test('5-Hour final 15 minutes does not falsely flag Burning when remaining lasts
   const blDone = computeBurnline({ ...b5, remainingMs: 0, recentBurnRatePerHr: 120 }, null);
   assert.equal(blDone.liveBurnLabel, 'Idle');
   assert.equal(blDone.safePace, 'Resetting soon');
+});
+
+const tempDir = () => mkdtempSync(join(tmpdir(), 'burnline-test-'));
+const makeCollector = (rpc = async () => ({})) => {
+  const c = new MeterCollector({ dataDir: tempDir() });
+  c.summariesDbPath = join(c.dataDir, 'missing.db');
+  c.rpc = rpc;
+  return c;
+};
+const makeCall = (tsMs, model, inputTokens) => ({
+  chatModel: {
+    modelDisplayName: model,
+    usage: { inputTokens, outputTokens: 0 },
+    chatStartMetadata: { createdAt: new Date(tsMs).toISOString() },
+  },
+});
+const parseChat = (c, calls, lastMs) =>
+  c.parseGeneratorMetadata('a', { lastModifiedMs: lastMs, createdTime: '' }, calls);
+
+test('Weekly last-24h usage still covers 24h under heavy use', () => {
+  const start = Date.UTC(2026, 0, 1);
+  const reset = start + 7 * 24 * H;
+  const end = start + 48 * H;
+  let samples = [];
+  for (let t = start; t <= end; t += 3000) {
+    samples = recordQuotaSample(samples, t, 100 - (t - start) / H, reset);
+  }
+  const used = computeDailyUsedPct(samples, end, reset);
+  assert.ok(Math.abs(used - 24) < 0.5, `expected ~24, got ${used}`);
+});
+
+test('Quota history loads even when the chat cache is missing', () => {
+  const dataDir = tempDir();
+  writeFileSync(join(dataDir, 'quota-history.json'), JSON.stringify({ v: 1, buckets: { wk: [{ t: 1, rem: 90, resetMs: 1 }] }, ratios: { gemini: 6 } }));
+  const c = new MeterCollector({ dataDir });
+  assert.equal(c.quotaHistory.wk.length, 1);
+  assert.equal(c.quotaRatios.gemini, 6);
+});
+
+test('Tokens are split between pools per model, and exclude calls before the 5-Hour window', () => {
+  const now = Date.UTC(2026, 0, 10, 12, 0);
+  const windowStart = now - 2 * H + 50 * 60_000;
+  const c = makeCollector();
+  const chat = parseChat(c, [
+    makeCall(windowStart - 40 * 60_000, 'Gemini 3 Pro', 500),
+    makeCall(now - 60_000, 'Claude Opus', 90),
+    makeCall(now, 'Gemini 3 Pro', 10),
+  ], now);
+  const group = (displayName) => ({
+    displayName,
+    buckets: [{ window: '5h', bucketId: displayName, remainingFraction: 0.5, resetTime: new Date(windowStart + 5 * H).toISOString() }],
+  });
+  const pools = c.buildQuotaPools({ response: { groups: [group('Gemini Models'), group('Claude and GPT')] } }, [chat], now);
+  assert.deepEqual(pools.map((p) => p.buckets[0].cycleTokens), [10, 90]);
+});
+
+test('Usage just after local midnight counts as today in half-hour timezones', () => {
+  const prevTz = process.env.TZ;
+  process.env.TZ = 'Asia/Kolkata';
+  try {
+    const at = new Date(2026, 0, 10, 0, 10).getTime();
+    const c = makeCollector();
+    const agg = c.buildAggregates([parseChat(c, [makeCall(at, 'Gemini 3 Pro', 100)], at)], at + H);
+    assert.equal(agg.totals.todayTokens, 100);
+  } finally {
+    if (prevTz === undefined) delete process.env.TZ;
+    else process.env.TZ = prevTz;
+  }
+});
+
+test('A failed chat fetch is retried, and Refresh keeps totals while backfilling', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 0, 10) });
+  const now = Date.now();
+  const trajectorySummaries = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [
+    `c${i}`, { summary: 'x', stepCount: 1, lastModifiedTime: new Date(now - i * 60_000).toISOString() },
+  ]));
+  let failNext = true;
+  const c = makeCollector(async (method) => {
+    if (method === 'GetAllCascadeTrajectories') return { trajectorySummaries };
+    if (method !== 'GetCascadeTrajectoryGeneratorMetadata') return {};
+    if (failNext) { failNext = false; throw new Error('timeout'); }
+    return { generatorMetadata: [makeCall(now, 'Gemini 3 Pro', 1)] };
+  });
+  for (let i = 0; i < 4; i += 1) await c.collect();
+  assert.equal(c.lastSnapshot.conversations.length, 29);
+  t.mock.timers.tick(61_000);
+  await c.collect();
+  assert.equal(c.lastSnapshot.conversations.length, 30);
+  c.resetCache();
+  await c.collect();
+  assert.equal(c.lastSnapshot.aggregates.totals.tokens, 30);
+});
+
+test('Overlay ignores a stale debug port and late closes from replaced sockets', async (t) => {
+  const stale = new CdpOverlay();
+  const srv = createServer();
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const { port } = srv.address();
+  await new Promise((r) => srv.close(r));
+  stale.readPort = () => port;
+  assert.equal(await stale.ensureConnected(), false);
+  assert.equal(stale.portReachable, false);
+
+  const sockets = [];
+  const realWebSocket = globalThis.WebSocket;
+  t.after(() => { globalThis.WebSocket = realWebSocket; });
+  globalThis.WebSocket = class extends EventTarget {
+    constructor() {
+      super();
+      this.readyState = 0;
+      sockets.push(this);
+      queueMicrotask(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); });
+    }
+    close() { this.readyState = 3; }
+  };
+  const overlay = new CdpOverlay();
+  let id = 'A';
+  overlay.readPort = () => 1;
+  overlay.findMainTarget = async () => ({ id, webSocketDebuggerUrl: 'ws://x' });
+  await Promise.all([overlay.ensureConnected(), overlay.ensureConnected()]);
+  assert.equal(sockets.length, 1);
+  id = 'B';
+  await overlay.ensureConnected();
+  sockets[0].dispatchEvent(new Event('close'));
+  assert.equal(overlay.ws, sockets[1]);
 });

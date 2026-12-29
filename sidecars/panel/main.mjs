@@ -142,7 +142,7 @@ function isRelaunchSupported() {
 function getOverlayStatus() {
   return {
     connected: overlayConnected,
-    debugPortActive: overlay.readPort() > 0,
+    debugPortActive: overlay.portReachable,
     platform: process.platform,
     relaunchSupported: isRelaunchSupported(),
   };
