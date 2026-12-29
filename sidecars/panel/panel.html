@@ -1,0 +1,2288 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Antigravity Burnline</title>
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+    --bg: #F5F5F7;
+    --surface: rgba(255, 255, 255, 0.88);
+    --surface-solid: #FFFFFF;
+    --surface-2: rgba(0, 0, 0, 0.04);
+    --surface-hover: rgba(0, 0, 0, 0.065);
+    --popover: rgba(255, 255, 255, 0.94);
+    --border: rgba(0, 0, 0, 0.08);
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #1D1D1F;
+    --text-2: #6E6E73;
+    --text-3: #8E8E93;
+    --track: rgba(0, 0, 0, 0.08);
+    --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+    --green: #28A745;
+    --amber: #E08600;
+    --red: #D70015;
+    --blue: #0071E3;
+    --control-blue: #1F75CB;
+    --seg-bg: rgba(0, 0, 0, 0.06);
+    --seg-active: #FFFFFF;
+    --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --switch-off: rgba(0, 0, 0, 0.16);
+    --hm-0: #EBEDF0;
+    --hm-1: #75B8FF;
+    --hm-2: #3390FF;
+    --hm-3: #1366D6;
+    --hm-4: #083680;
+    --ring-gap: #F5F5F7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] {
+      --bg: #161618;
+      --surface: rgba(30, 30, 33, 0.88);
+      --surface-solid: #1E1E21;
+      --surface-2: rgba(255, 255, 255, 0.055);
+      --surface-hover: rgba(255, 255, 255, 0.095);
+      --popover: rgba(38, 38, 42, 0.95);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F5F5F7;
+      --text-2: #A1A1A6;
+      --text-3: #78787D;
+      --track: rgba(255, 255, 255, 0.11);
+      --shadow-pop: 0 16px 38px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+      --shadow-card: 0 0 0 0 transparent;
+      --green: #30D158;
+      --amber: #FF9F0A;
+      --red: #FF453A;
+      --blue: #0A84FF;
+    --control-blue: #2B73C7;
+      --seg-bg: rgba(255, 255, 255, 0.08);
+      --seg-active: rgba(255, 255, 255, 0.17);
+      --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --switch-off: rgba(255, 255, 255, 0.2);
+      --hm-0: rgba(255, 255, 255, 0.08);
+      --hm-1: #75B8FF;
+      --hm-2: #3390FF;
+      --hm-3: #1366D6;
+      --hm-4: #0A3B8C;
+      --ring-gap: #2B2B2E;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #161618;
+    --surface: rgba(30, 30, 33, 0.88);
+    --surface-solid: #1E1E21;
+    --surface-2: rgba(255, 255, 255, 0.055);
+    --surface-hover: rgba(255, 255, 255, 0.095);
+    --popover: rgba(38, 38, 42, 0.95);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #F5F5F7;
+    --text-2: #A1A1A6;
+    --text-3: #78787D;
+    --track: rgba(255, 255, 255, 0.11);
+    --shadow-pop: 0 16px 38px rgba(0, 0, 0, 0.52), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+    --shadow-card: 0 0 0 0 transparent;
+    --green: #30D158;
+    --amber: #FF9F0A;
+    --red: #FF453A;
+    --blue: #0A84FF;
+    --control-blue: #2B73C7;
+    --seg-bg: rgba(255, 255, 255, 0.08);
+    --seg-active: rgba(255, 255, 255, 0.17);
+    --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --switch-off: rgba(255, 255, 255, 0.2);
+    --hm-0: rgba(255, 255, 255, 0.08);
+    --hm-1: #75B8FF;
+    --hm-2: #3390FF;
+    --hm-3: #1366D6;
+    --hm-4: #0A3B8C;
+    --ring-gap: #2B2B2E;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 13px; line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app {
+    max-width: 580px; margin: 0 auto; padding: 11px 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 2px 2px 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .brand-logo { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 4.5px;
+    font-size: 10px; font-weight: 500; color: var(--text-2);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap; line-height: 1.2;
+  }
+  .status-pill.live {
+    color: var(--green);
+    border-color: color-mix(in srgb, var(--green) 32%, transparent);
+    background: color-mix(in srgb, var(--green) 8%, transparent);
+  }
+  .status-pill.updating {
+    color: var(--amber);
+    border-color: color-mix(in srgb, var(--amber) 35%, transparent);
+    background: color-mix(in srgb, var(--amber) 10%, transparent);
+  }
+  .status-dot { width: 5.5px; height: 5.5px; border-radius: 999px; background: var(--green); flex-shrink: 0; }
+  .status-dot.running { animation: pulse-live 1.8s ease-in-out infinite; }
+  .status-dot.updating { background: var(--amber); animation: pulse-live 0.9s ease-in-out infinite; }
+  .status-dot.offline { background: var(--text-3); }
+  @keyframes pulse-live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+  .brand-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .controls-right { display: flex; align-items: center; gap: 6px; }
+
+  .seg {
+    display: inline-flex; align-items: center;
+    background: transparent; border-radius: 7px; padding: 0; gap: 4px;
+  }
+  .seg button {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 11px; font-weight: 500;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .seg button:not(.active):hover { background: var(--surface-hover); color: var(--text); }
+  }
+  .seg button:active { transform: scale(0.96); }
+  .seg button.active { background: var(--control-blue); border-color: var(--control-blue); color: #fff; box-shadow: none; }
+
+  .icon-btn {
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
+    cursor: pointer; padding: 0;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+  }
+  .icon-btn:active { transform: scale(0.93); }
+  .icon-btn.spinning svg { animation: spin 0.7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: transparent; border-radius: 7px; padding: 0; gap: 5px;
+  }
+  .tabs button {
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 11.5px; font-weight: 500;
+    padding: 5px 6px; border-radius: 7px; cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tabs button:not(.active):hover { background: var(--surface-hover); color: var(--text); }
+  }
+  .tabs button:active { transform: scale(0.97); }
+  .tabs button.active { background: var(--control-blue); border-color: var(--control-blue); color: #fff; box-shadow: none; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 13px; box-shadow: var(--shadow-card);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .card-label { font-size: 11px; font-weight: 600; color: var(--text-2); letter-spacing: 0.01em; }
+  .model-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; min-width: 0; }
+  .model-icon { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .model-icon svg { width: 15px; height: 15px; display: block; }
+  .model-pill .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag {
+    font-size: 9.5px; font-weight: 600; color: var(--text-2);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+  }
+  .tag.ok { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); }
+  .tag.warn { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 35%, transparent); }
+  button.tag { font-family: inherit; cursor: pointer; transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out); }
+  button.tag:disabled { cursor: default; }
+  @media (hover: hover) and (pointer: fine) {
+    button.tag:not(:disabled):hover { background: var(--surface-hover); }
+  }
+  button.tag:not(:disabled):active { transform: scale(0.95); }
+
+  /* Rings */
+  .rings-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+  .ring-tile {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; display: flex; align-items: center; gap: 10px;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ring-tile:hover, .bar-item:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  }
+  .ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+  .ring-wrap.sm { width: 46px; height: 46px; }
+  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .ring-track { fill: none; stroke: var(--track); stroke-width: 5.5; }
+  .ring-fill { fill: none; stroke-width: 5.5; stroke-linecap: round; transition: stroke-dashoffset 450ms var(--ease-out), stroke 220ms var(--ease-out); }
+  .ring-center { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 600; letter-spacing: -0.02em; }
+  .ring-meta { min-width: 0; display: flex; flex-direction: column; gap: 1.5px; }
+  .ring-title { font-size: 12px; font-weight: 600; }
+  .ring-sub { font-size: 10.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ring-est { font-size: 10px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Bars */
+  .bars-list { display: flex; flex-direction: column; gap: 9px; }
+  .bar-item {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 11px; padding: 9px 11px;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), opacity 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .bar-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .bar-name { font-size: 12px; font-weight: 600; }
+  .bar-pct { font-size: 12px; font-weight: 600; }
+  .bar-track { position: relative; height: 7px; border-radius: 999px; background: var(--track); }
+  .bar-fill { height: 100%; border-radius: 999px; transform-origin: left center; transition: transform 450ms var(--ease-out), background-color 220ms var(--ease-out); }
+  .pace-tick { position: absolute; top: -3px; width: 2.5px; height: 13px; border-radius: 2px; background: var(--green); opacity: 0.95; transform: translateX(-1.25px); box-shadow: 0 0 0 1.5px var(--ring-gap); pointer-events: none; }
+  .bar-foot { margin-top: 5px; display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; color: var(--text-2); }
+
+  /* Context */
+  .ctx-row { display: flex; align-items: center; gap: 11px; }
+  .ctx-info { flex: 1; min-width: 0; }
+  .ctx-headline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .ctx-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctx-nums { font-size: 11px; color: var(--text-2); flex-shrink: 0; }
+  .ctx-seg-bar { height: 7px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; gap: 1px; }
+  .ctx-seg-bar span { height: 100%; display: block; transition: width 380ms var(--ease-out); }
+  .ctx-chips { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 10px; color: var(--text-2); }
+  .ctx-chip { display: inline-flex; align-items: center; gap: 4px; }
+  .dot-swatch { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+
+  /* KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .kpi-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .kpi-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .kpi { background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; }
+  .kpi-label { font-size: 10px; color: var(--text-3); margin-bottom: 2px; white-space: nowrap; }
+  .kpi-val { font-size: 13px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+
+  /* Usage */
+  .summary-grid { display: flex; flex-direction: column; gap: 9px; }
+  .summary-row-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .summary-row-3 .summary-seg {
+    padding: 10px 12px; min-width: 0;
+  }
+  .summary-row-3 .summary-seg + .summary-seg {
+    border-left: 1px solid var(--border);
+  }
+  .summary-row-3 .summary-seg.current {
+    background: color-mix(in srgb, var(--blue) 6%, transparent);
+  }
+  .summary-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .summary-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 13px; padding: 10px 11px; min-width: 0;
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    transition: border-color 150ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .summary-tile:hover { border-color: var(--border-strong); }
+  }
+  .summary-tile.current { border-color: color-mix(in srgb, var(--blue) 32%, var(--border)); }
+  .summary-val { font-size: 15px; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .summary-sub { font-size: 10px; color: var(--text-2); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mini-meter { height: 5px; border-radius: 999px; background: var(--track); overflow: hidden; display: flex; gap: 1px; margin-top: 7px; }
+  .mini-meter span { height: 100%; display: block; border-radius: 999px; transition: width 380ms var(--ease-out); }
+  /* GitHub-style contribution heatmap (inspired by #ghContribCard: never squeezes on resize) */
+  .hm-box {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px 10px; background: var(--surface-solid);
+    min-width: 0; overflow: hidden;
+  }
+  .hm-body {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    column-gap: 6px;
+    align-items: start;
+  }
+  .hm-wdays {
+    display: grid;
+    grid-template-rows: repeat(7, var(--hm-sz, 11px));
+    row-gap: var(--hm-gap, 3px);
+    padding-top: 19px;
+    font-size: 9.5px;
+    line-height: var(--hm-sz, 11px);
+    color: var(--text-3);
+    text-align: right;
+    user-select: none;
+  }
+  .hm-scroll {
+    overflow-x: auto; overflow-y: hidden;
+    padding-bottom: 10px;
+    min-width: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .hm-scroll::-webkit-scrollbar { height: 6px; }
+  .hm-scroll::-webkit-scrollbar-track { background: transparent; border-radius: 999px; }
+  .hm-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong); border-radius: 999px;
+  }
+  .hm-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--text-3);
+  }
+  .hm-wrap { display: inline-flex; flex-direction: column; gap: 5px; flex-shrink: 0; }
+  .hm-months { display: grid; gap: var(--hm-gap, 3px); font-size: 10px; color: var(--text-3); height: 14px; align-items: end; }
+  .hm-months span { white-space: nowrap; overflow: visible; }
+  .hm-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--hm-sz, 11px)); grid-auto-columns: var(--hm-sz, 11px); gap: var(--hm-gap, 3px); flex-shrink: 0; }
+  .hm-cell {
+    width: var(--hm-sz, 11px); height: var(--hm-sz, 11px); border-radius: 2.5px; border: 0; padding: 0;
+    background: var(--hm-0); cursor: pointer; display: block; flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(27, 31, 35, 0.06);
+    transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out);
+  }
+  :root[data-theme="dark"] .hm-cell { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .hm-cell { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+  }
+  .hm-cell.lv-1 { background: var(--hm-1); }
+  .hm-cell.lv-2 { background: var(--hm-2); }
+  .hm-cell.lv-3 { background: var(--hm-3); }
+  .hm-cell.lv-4 { background: var(--hm-4); }
+  .hm-cell.future { opacity: 0.3; pointer-events: none; box-shadow: none; }
+  .hm-cell.pad { opacity: 0; pointer-events: none; box-shadow: none; }
+  .hm-cell.selected {
+    box-shadow: 0 0 0 1.5px var(--control-blue), 0 0 0 3px color-mix(in srgb, var(--control-blue) 26%, transparent);
+    transform: scale(1.18); position: relative; z-index: 2;
+    animation: sel-ring-in 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-cell:not(.future):hover { box-shadow: 0 0 0 1.5px var(--border-strong); }
+  }
+  .hm-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 0 2px; }
+  .hm-tiles.cols-6 { grid-template-columns: repeat(3, 1fr); }
+  .hm-tile {
+    border: 1px solid var(--border); border-radius: 7px; padding: 8px 6px;
+    background: var(--hm-0); color: var(--text); font: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform 110ms var(--ease-out), border-color 140ms var(--ease-out), box-shadow 110ms var(--ease-out);
+  }
+  .hm-tile.lv-1 { background: var(--hm-1); color: #062147; }
+  .hm-tile.lv-2 { background: var(--hm-2); color: #fff; }
+  .hm-tile.lv-3 { background: var(--hm-3); color: #fff; }
+  .hm-tile.lv-4 { background: var(--hm-4); color: #fff; }
+  .hm-tile.selected {
+    border-color: color-mix(in srgb, var(--control-blue) 80%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 26%, transparent);
+    transform: scale(1.02); position: relative; z-index: 2;
+    animation: sel-ring-in 220ms var(--ease-out);
+  }
+  .hm-tile-lbl { font-size: 10px; font-weight: 600; opacity: 0.9; }
+  .hm-tile-val { font-size: 9.5px; opacity: 0.8; }
+  .hm-years { display: flex; align-items: center; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+  .hm-year-btn {
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 10.5px; font-weight: 500;
+    padding: 3px 9px; border-radius: 7px; cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  .hm-year-btn:active { transform: scale(0.96); }
+  .hm-year-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .hm-year-btn.active { background: var(--control-blue); border-color: var(--control-blue); color: #fff; box-shadow: none; }
+  .cal-head { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; font-size: 9.5px; color: var(--text-3); text-align: center; margin-bottom: 4px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-day {
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 2px;
+    background: var(--hm-0); color: var(--text); font: inherit; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    min-height: 36px; transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out);
+  }
+  .cal-day.lv-1 { background: var(--hm-1); color: #062147; border-color: transparent; }
+  .cal-day.lv-2 { background: var(--hm-2); color: #fff; border-color: transparent; }
+  .cal-day.lv-3 { background: var(--hm-3); color: #fff; border-color: transparent; }
+  .cal-day.lv-4 { background: var(--hm-4); color: #fff; border-color: transparent; }
+  .cal-day.today { box-shadow: 0 0 0 1.5px var(--text); }
+  .cal-day.selected {
+    border-color: color-mix(in srgb, var(--control-blue) 80%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 26%, transparent);
+    transform: scale(1.04); position: relative; z-index: 2;
+    animation: sel-ring-in 220ms var(--ease-out);
+  }
+  .cal-day.future { opacity: 0.35; cursor: default; }
+  .cal-day.blank { background: transparent; border-color: transparent; pointer-events: none; }
+  .cal-day-tok { font-size: 8.5px; font-weight: 500; opacity: 0.85; line-height: 1; }
+  .hm-foot {
+    border-top: 1px solid var(--border);
+    margin-top: 6px; padding-top: 9px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 10px; color: var(--text-3);
+  }
+  .hm-sync { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .hm-sync-arch { width: 11px; height: 11px; flex-shrink: 0; display: block; color: #3390FF; }
+  .hm-legend { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-3); margin-top: 7px; padding: 0 2px; }
+  .hm-legend-scale { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .hm-legend-scale i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; background: var(--hm-0); box-shadow: inset 0 0 0 1px rgba(27, 31, 35, 0.06); }
+  :root[data-theme="dark"] .hm-legend-scale i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .hm-legend-scale i { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+  }
+  .hm-legend-scale i.lv-1 { background: var(--hm-1); }
+  .hm-legend-scale i.lv-2 { background: var(--hm-2); }
+  .hm-legend-scale i.lv-3 { background: var(--hm-3); }
+  .hm-legend-scale i.lv-4 { background: var(--hm-4); }
+  .chart-hint { text-align: center; font-size: 10px; color: var(--text-3); margin-top: 8px; }
+  .hm-tip {
+    position: fixed; z-index: 900; pointer-events: none;
+    background: var(--popover); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 7px;
+    padding: 4px 8px; font-size: 10.5px; font-weight: 500;
+    white-space: nowrap; box-shadow: var(--shadow-pop);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    opacity: 0; transform: translate(-50%, calc(-100% - 6px));
+    transition: opacity 80ms var(--ease-out);
+  }
+  .hm-tip.open { opacity: 1; }
+
+  .list-rows { display: flex; flex-direction: column; gap: 6px; }
+  .model-row {
+    display: grid; grid-template-columns: 1fr auto auto;
+    align-items: center; gap: 10px; padding: 7px 9px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 9px; font-size: 11.5px;
+  }
+  .model-row .m-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .model-row .m-tok { color: var(--text-2); font-size: 10.5px; }
+  .model-row .m-cost { font-weight: 600; }
+
+  /* Chats */
+  .chat-item {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px; overflow: hidden;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .chat-item:hover { border-color: var(--border-strong); } }
+  .chat-item:active { transform: scale(0.99); }
+  .chat-item.expanded, .chat-item.expanded:hover {
+    border-color: color-mix(in srgb, var(--control-blue) 75%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 22%, transparent);
+    animation: sel-ring-in 240ms var(--ease-out);
+  }
+  .chat-btn { width: 100%; border: 0; background: transparent; color: inherit; font: inherit; padding: 9px 11px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+  .chat-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .chat-title-wrap { min-width: 0; display: flex; align-items: center; gap: 5px; }
+  .chat-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-right { text-align: right; flex-shrink: 0; line-height: 1.25; }
+  .chat-cost { font-size: 12px; font-weight: 600; }
+  .chat-tok-big { font-size: 10.5px; font-weight: 500; color: var(--text-2); }
+  .chat-meta { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 10px; color: var(--text-2); }
+  .chat-steps { border-top: 1px solid color-mix(in srgb, var(--control-blue) 28%, var(--border)); padding: 6px 11px 8px; display: flex; flex-direction: column; gap: 3px; background: var(--surface-solid); animation: drawer-in 180ms var(--ease-out); }
+  .step-line { display: grid; grid-template-columns: 26px 1fr auto auto auto; gap: 7px; font-size: 10.5px; color: var(--text-2); padding: 2px 0; align-items: center; }
+  .step-line .idx { color: var(--text-3); font-family: var(--mono); }
+  .step-line .s-model { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-line .s-tok { color: var(--text); font-weight: 500; }
+
+  /* Settings */
+  .set-group { display: flex; flex-direction: column; }
+  .set-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .set-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .set-row:first-child { padding-top: 2px; }
+  .set-label { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .set-title { font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  .set-desc { font-size: 10px; color: var(--text-3); }
+
+  .switch {
+    position: relative; width: 34px; height: 22px; border-radius: 7px;
+    border: 1px solid var(--border-strong); background: transparent; cursor: pointer; padding: 0; flex-shrink: 0;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 5px; background: var(--text-3);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+  .switch.on { background: var(--control-blue); border-color: var(--control-blue); }
+  .switch.on::after { transform: translateX(12px); background: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .switch:not(.on):hover { background: var(--surface-hover); }
+  }
+  .pm-pills { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+  .pm-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 11px; font-weight: 500;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  .pm-pill:active { transform: scale(0.96); }
+  .pm-pill.active { background: var(--control-blue); border-color: var(--control-blue); color: #fff; }
+  @media (hover: hover) and (pointer: fine) {
+    .pm-pill:not(.active):hover { background: var(--surface-hover); color: var(--text); }
+  }
+
+  .num-input {
+    width: 62px; padding: 3px 6px; border-radius: 7px;
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text); font: inherit; font-size: 11.5px; text-align: right;
+  }
+  .mini-btn {
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text-2);
+    font: inherit; font-size: 11px; font-weight: 500;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 110ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) { .mini-btn:hover { background: var(--surface-hover); color: var(--text); } }
+  .mini-btn:active { transform: scale(0.96); }
+
+  .cache-last-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; font: inherit; font-size: 11px; color: var(--text);
+    cursor: pointer; text-align: left;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  .cache-last-btn:active { transform: scale(0.985); }
+  .cache-last-btn .k { color: var(--text-2); display: inline-flex; align-items: center; gap: 5px; }
+  .cache-last-btn .v { font-weight: 600; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; gap: 5px; }
+  .cache-last-btn .chev { color: var(--text-3); transition: transform 160ms var(--ease-out); flex-shrink: 0; }
+  .cache-last-btn[aria-expanded="true"],
+  .cache-last-btn[aria-expanded="true"]:hover {
+    background: color-mix(in srgb, var(--control-blue) 8%, var(--surface-2));
+    border-color: color-mix(in srgb, var(--control-blue) 75%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 22%, transparent);
+    animation: sel-ring-in 240ms var(--ease-out);
+  }
+  .cache-last-btn[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  @media (hover: hover) and (pointer: fine) {
+    .cache-last-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+  }
+
+  /* Inline expand details */
+  .expandable { cursor: pointer; user-select: none; }
+  .expandable:active { transform: scale(0.975); }
+  .rings-grid.has-sel .ring-tile:not(.expanded),
+  .bars-list.has-sel .bar-item:not(.expanded) {
+    opacity: 0.68;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .rings-grid.has-sel .ring-tile:not(.expanded):hover,
+    .bars-list.has-sel .bar-item:not(.expanded):hover {
+      opacity: 0.92;
+    }
+  }
+  .ring-tile.expanded, .bar-item.expanded,
+  .ring-tile.expanded:hover, .bar-item.expanded:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--control-blue) 8%, var(--surface-2));
+    border-color: color-mix(in srgb, var(--control-blue) 75%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 22%, transparent);
+    animation: sel-ring-in 240ms var(--ease-out);
+  }
+  @keyframes sel-ring-in {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--control-blue) 0%, transparent);
+      transform: scale(0.985);
+    }
+    to {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 22%, transparent);
+      transform: scale(1);
+    }
+  }
+  .ctx-row.expandable {
+    border-radius: 10px;
+    padding: 5px 6px;
+    margin: -5px -6px;
+    border: 1px solid transparent;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ctx-row.expandable:hover { background: var(--surface-2); border-color: var(--border); }
+  }
+  .ctx-row.expandable.expanded,
+  .ctx-row.expandable.expanded:hover {
+    background: color-mix(in srgb, var(--control-blue) 8%, var(--surface-2));
+    border-color: color-mix(in srgb, var(--control-blue) 70%, var(--border));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--control-blue) 20%, transparent);
+    animation: sel-ring-in 240ms var(--ease-out);
+  }
+  .chart-col { cursor: pointer; }
+  .chart-box.has-sel .chart-col:not(.selected) .chart-bar { opacity: 0.35; }
+  .chart-col.selected .chart-bar { opacity: 1; }
+  .detail-drawer {
+    margin-top: 9px;
+    background: var(--surface-solid);
+    border: 1px solid color-mix(in srgb, var(--control-blue) 32%, var(--border));
+    border-radius: 11px;
+    padding: 10px 11px;
+    animation: drawer-in 180ms var(--ease-out);
+  }
+  @keyframes drawer-in {
+    from { opacity: 0; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .pop-title { font-size: 12px; font-weight: 600; margin-bottom: 2px; display: flex; justify-content: space-between; gap: 8px; }
+  .pop-sub { font-size: 10.5px; color: var(--text-2); margin-bottom: 8px; }
+  .pop-row { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding: 2.5px 0; }
+  .pop-row .k { color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+  .pop-row .v { font-weight: 600; text-align: right; }
+  .pop-div { height: 1px; background: var(--border); margin: 6px 0; }
+  .pop-note { font-size: 10px; color: var(--text-3); margin-top: 6px; line-height: 1.35; }
+
+  .foot-note { text-align: center; font-size: 10px; color: var(--text-3); padding: 2px 4px; }
+  .footer {
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+    padding: 10px 4px 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .footer .credit {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-2);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+  }
+  .footer .credit > span { font-weight: 400; }
+  .ar-credit {
+    position: relative;
+    display: inline-block;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: opacity 0.3s var(--ease-out), color 0.3s var(--ease-out);
+  }
+  .ar-credit::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 1.5px;
+    background: var(--blue);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .ar-credit:hover {
+    opacity: 0.88;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .ar-credit:hover::after { transform: scaleX(1); }
+  .sw-credit {
+    position: relative;
+    display: inline-block;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    letter-spacing: 0;
+    text-decoration: none;
+    transition: opacity 0.3s var(--ease-out);
+  }
+  .sw-credit::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 100%;
+    height: 2px;
+    background: #0a84ff;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .sw-credit:hover { opacity: 0.82; text-decoration: none; }
+  .sw-credit:hover::after { transform: scaleX(1); }
+  .sw-credit .o { color: #fe6a06; }
+  .sw-credit .b { color: #0a84ff; }
+  .empty { text-align: center; padding: 20px 12px; color: var(--text-3); font-size: 12px; }
+  .hidden { display: none !important; }
+  .tone-good { color: var(--green); }
+  .tone-warn { color: var(--amber); }
+  .tone-crit { color: var(--red); }
+
+  .ring-tile, .kpi { min-width: 0; }
+  @media (max-width: 390px) {
+    .rings-grid { grid-template-columns: 1fr; }
+    .hm-foot { flex-wrap: wrap; gap: 6px; }
+    .set-row { flex-wrap: wrap; gap: 6px 10px; }
+  }
+  @media (max-width: 320px) {
+    .kpi-grid.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    .summary-row-3 { grid-template-columns: 1fr; }
+    .summary-row-3 .summary-seg + .summary-seg { border-left: 0; border-top: 1px solid var(--border); }
+    .topbar { flex-wrap: wrap; }
+    .tabs button { font-size: 10.5px; padding: 5px 4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring-fill, .bar-fill, .ctx-seg-bar span, .chart-bar, .switch::after { transition: opacity 120ms ease; }
+    .detail-drawer, .chat-steps, .ring-tile.expanded, .bar-item.expanded, .ctx-row.expandable.expanded, .chat-item.expanded, .cache-last-btn[aria-expanded="true"], .hm-cell.selected, .hm-tile.selected, .cal-day.selected, .status-dot.running, .status-dot.updating, .icon-btn.spinning svg { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg id="brandLogo" class="brand-logo" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hdrBg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#19191D"/>
+            <stop offset="100%" stop-color="#0E0E11"/>
+          </linearGradient>
+          <linearGradient id="hdrArch" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="55%" stop-color="#E4E4E9"/>
+            <stop offset="100%" stop-color="#B8B8C2"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#hdrBg)"/>
+        <rect x="6.5" y="6.5" width="115" height="115" rx="27.5" stroke="#FFFFFF" stroke-opacity="0.1"/>
+        <circle cx="64" cy="64" r="40" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="5"/>
+        <path d="M64 24 A40 40 0 1 1 29.36 84" stroke="#30D158" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="64" cy="64" r="32" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="4.5"/>
+        <path d="M64 32 A32 32 0 1 1 51.5 93.45" stroke="#0A84FF" stroke-width="4.5" stroke-linecap="round"/>
+        <g transform="translate(36.2, 36.2) scale(0.31)">
+          <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#hdrArch)"/>
+        </g>
+      </svg>
+      <span class="brand-title">Antigravity Burnline</span>
+      <span id="statusPill" class="status-pill"><span id="statusDot" class="status-dot"></span><span id="syncText">Connecting…</span></span>
+    </div>
+    <div class="controls-right">
+      <button id="refreshBtn" class="icon-btn" title="Refresh &amp; rescan all chats" aria-label="Refresh and rescan">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button data-tab="live" class="active">Live</button>
+    <button data-tab="usage">Usage</button>
+    <button data-tab="chats">Chats</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+
+  <!-- LIVE -->
+  <section id="tab-live" style="display:flex;flex-direction:column;gap:10px;">
+    <div id="overlayBanner" class="card hidden" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:color-mix(in srgb, var(--amber) 40%, transparent);">
+      <div style="min-width:0;">
+        <div style="font-size:11.5px;font-weight:600;">Titlebar &amp; Chat Bar Off</div>
+        <div style="font-size:10px;color:var(--text-2);">Relaunch once to attach overlays to this window.</div>
+      </div>
+      <button id="relaunchBtn" class="mini-btn" style="flex-shrink:0;font-weight:600;">Enable Overlay</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="model-pill">
+          <span class="model-icon" id="activeModelIcon" aria-hidden="true"></span>
+          <span class="name" id="activeModelName">Active Model</span>
+          <span class="tag" id="planTag" style="display:none;"></span>
+        </div>
+        <div class="seg" role="group" aria-label="Quota Style">
+          <button data-qstyle="rings" class="active">Rings</button>
+          <button data-qstyle="bars">Bars</button>
+        </div>
+      </div>
+      <div id="quotaContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:9px;">
+        <span class="card-label">Context Window</span>
+        <span id="ctxPctLabel" style="font-size:11.5px;font-weight:600;">—</span>
+      </div>
+      <div id="contextContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:9px;">
+        <span class="card-label">Prompt Cache</span>
+        <span id="cachePctLabel" style="font-size:11.5px;font-weight:600;">—</span>
+      </div>
+      <div id="cacheContainer"></div>
+    </div>
+
+    <div id="kpiGrid" class="kpi-grid cols-3">
+      <div class="kpi" id="kpiTpsWrap"><div class="kpi-label">Output Speed</div><div class="kpi-val" id="kpiTps">—</div></div>
+      <div class="kpi"><div class="kpi-label">Think Time</div><div class="kpi-val" id="kpiTtft">—</div></div>
+      <div class="kpi"><div class="kpi-label">Chat Cost</div><div class="kpi-val" id="kpiCost">—</div></div>
+    </div>
+  </section>
+
+  <!-- USAGE -->
+  <section id="tab-usage" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="summary-grid" id="usageSummary"></div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:4px;">
+        <span class="card-label" id="usageChartTitle">Usage History</span>
+        <div class="seg" role="group" aria-label="Usage Range">
+          <button data-range="daily" class="active">Daily</button>
+          <button data-range="weekly">Weekly</button>
+          <button data-range="monthly">Monthly</button>
+          <button data-range="all">All</button>
+        </div>
+      </div>
+      <div class="brand-sub" id="usageCurrencyLabel" style="margin-bottom:4px;"></div>
+      <div id="usageChart"></div>
+      <div id="usageAxis" class="hm-legend"></div>
+      <div id="usageDetail"></div>
+    </div>
+  </section>
+
+  <!-- CHATS -->
+  <section id="tab-chats" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="card">
+      <div class="card-head" style="margin-bottom:8px;">
+        <span class="card-label" id="chatsCountLabel">Conversations</span>
+      </div>
+      <div id="chatsList" class="list-rows"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="card">
+      <div class="card-head" style="margin-bottom:6px;"><span class="card-label">Appearance</span></div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Theme</span><span class="set-desc">Matches Antigravity style</span></div>
+          <div class="seg" role="group">
+            <button data-theme-btn="auto">Auto</button>
+            <button data-theme-btn="light">Light</button>
+            <button data-theme-btn="dark">Dark</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Burnline <span style="font-weight:400;font-size:10.5px;color:var(--text-3);">(Experimental)</span></span><span class="set-desc">Shows where your quota should be</span></div>
+          <div class="pm-pills" role="group" aria-label="Show Burnline on rings or bars">
+            <button type="button" class="pm-pill" data-pm-target="paceOnRings" aria-pressed="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.8"/></svg>Rings</button>
+            <button type="button" class="pm-pill" data-pm-target="paceOnBars" aria-pressed="true"><svg width="13" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><rect x="1" y="4.2" width="12" height="3.6" rx="1.8" stroke="currentColor" stroke-width="1.6"/></svg>Bars</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:6px;">
+        <span class="card-label">Display &amp; Overlay</span>
+        <button type="button" id="overlayStatusTag" class="tag warn" disabled>Checking…</button>
+      </div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Title Bar</span><span class="set-desc">Quota &amp; context in the top corner</span></div>
+          <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+            <div class="seg" role="group" aria-label="Title Bar style">
+              <button data-tbstyle="rings"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.8"/></svg>Rings</button>
+              <button data-tbstyle="bars"><svg width="13" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><rect x="1" y="4.2" width="12" height="3.6" rx="1.8" stroke="currentColor" stroke-width="1.6"/></svg>Bars</button>
+            </div>
+            <button class="switch" data-pref-toggle="showTitlebar" aria-label="Toggle title bar"></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Chat Box</span><span class="set-desc">Live stats above where you type</span></div>
+          <div style="display:inline-flex;align-items:center;gap:8px;flex-shrink:0;">
+            <div class="seg" role="group" aria-label="Chat Box style">
+              <button data-cpstyle="rings"><svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.8"/></svg>Rings</button>
+              <button data-cpstyle="bars"><svg width="13" height="12" viewBox="0 0 14 12" fill="none" aria-hidden="true"><rect x="1" y="4.2" width="12" height="3.6" rx="1.8" stroke="currentColor" stroke-width="1.6"/></svg>Bars</button>
+            </div>
+            <button class="switch" data-pref-toggle="showComposer" aria-label="Toggle chat box bar"></button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Chat Box Stats</span><span class="set-desc">Pick which live stats appear above the box</span></div>
+          <div class="pm-pills" role="group" aria-label="Chat Box live stats">
+            <button type="button" class="pm-pill" data-pm-target="showThinkTime" aria-pressed="true">Think Time</button>
+            <button type="button" class="pm-pill" data-pm-target="showLastReply" aria-pressed="true">Last Reply</button>
+            <button type="button" class="pm-pill" data-pm-target="showChatCost" aria-pressed="true">Chat Cost</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Context Labels</span><span class="set-desc">Show top breakdown under Live context bar</span></div>
+          <button class="switch" data-pref-toggle="showCtxChips" aria-label="Toggle context chips"></button>
+        </div>
+        <div class="set-row" id="relaunchSettingsRow">
+          <div class="set-label"><span class="set-title">Attach Overlays</span><span class="set-desc">Relaunches Antigravity with debug port</span></div>
+          <button id="relaunchBtn2" class="mini-btn">Relaunch</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" style="margin-bottom:6px;"><span class="card-label">Data &amp; Sync</span></div>
+      <div class="set-group">
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Currency</span><span class="set-desc">Convert estimated token costs</span></div>
+          <div class="seg" role="group">
+            <button data-cur="USD">USD $</button>
+            <button data-cur="INR">INR ₹</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">USD → INR Rate</span><span class="set-desc">Used when currency is INR</span></div>
+          <div style="display:inline-flex;align-items:center;gap:6px;">
+            <input id="inrRateInput" class="num-input" type="number" step="0.1" min="1" max="500" />
+            <button id="fetchFxBtn" class="mini-btn">Live</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Refresh Interval</span><span class="set-desc">How often stats update</span></div>
+          <div class="seg" role="group">
+            <button data-refresh="2000">2s</button>
+            <button data-refresh="3000">3s</button>
+            <button data-refresh="5000">5s</button>
+            <button data-refresh="10000">10s</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="credit">
+      <span>
+        Deployed by
+        <a
+          href="https://scaleweb.in"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="sw-credit"
+        ><span class="o">Scale</span><span class="b">Web.in</span></a>
+      </span>
+    </div>
+    <div class="credit" style="text-align:right;">
+      <span>
+        Crafted by
+        <a
+          href="https://www.adityanroutray.online/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ar-credit"
+        >Adityan Routray</a>
+      </span>
+    </div>
+  </footer>
+</div>
+
+<div id="hmTip" class="hm-tip" aria-hidden="true"></div>
+<script>
+(() => {
+  const state = {
+    data: null,
+    prefs: {
+      theme: localStorage.getItem('am.theme') || 'auto',
+      qStyle: localStorage.getItem('am.qStyle') || 'rings',
+      titlebarStyle: localStorage.getItem('am.tbStyle') || localStorage.getItem('am.qStyle') || 'rings',
+      composerStyle: localStorage.getItem('am.cpStyle') || localStorage.getItem('am.qStyle') || 'rings',
+      currency: localStorage.getItem('am.currency') || 'USD',
+      inrRate: Number(localStorage.getItem('am.inrRate')) || 85.5,
+      showTitlebar: true,
+      showComposer: true,
+      showSpeed: true,
+      showThinkTime: true,
+      showLastReply: true,
+      showChatCost: true,
+      showCtxChips: true,
+      showPaceMarker: true,
+      paceOnRings: true,
+      paceOnBars: true,
+      refreshMs: 3000,
+      warnPct: 30,
+      critPct: 10,
+    },
+    tab: localStorage.getItem('am.tab') || 'live',
+    range: localStorage.getItem('am.range') || 'daily',
+    openChatId: null,
+    showAllChats: false,
+    expandedQuota: null,
+    expandedCtx: false,
+    selectedUsageKey: null,
+    selectedYear: null,
+    isUpdating: false,
+    pollTimer: null,
+    prefsHydrated: false,
+  };
+
+  const RING_R = 22;
+  const RING_C = 2 * Math.PI * RING_R;
+  const CTX_R = 18;
+  const CTX_C = 2 * Math.PI * CTX_R;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const fmtTok = (n) => {
+    const v = Number(n) || 0;
+    if (v >= 1_000_000_000) return `${(v / 1_000_000_000).toFixed(2)}B`;
+    if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(v >= 10_000_000 ? 1 : 2)}M`;
+    if (v >= 1_000) return `${(v / 1_000).toFixed(v >= 100_000 ? 0 : 1)}k`;
+    return String(Math.round(v));
+  };
+  const fmtMoney = (usd) => {
+    const v = Number(usd) || 0;
+    if (state.prefs.currency === 'INR') {
+      const inr = v * (Number(state.prefs.inrRate) || 85.5);
+      if (inr === 0) return '₹0';
+      if (inr < 1) return '<₹1';
+      return `₹${inr >= 100 ? Math.round(inr).toLocaleString('en-IN') : inr.toFixed(1)}`;
+    }
+    if (v === 0) return '$0.00';
+    if (v < 0.01) return '<$0.01';
+    return `$${v.toFixed(2)}`;
+  };
+  const fmtCountdown = (ms) => {
+    const s = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    if (s === 0) return 'now';
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d}d ${h}h`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m`;
+  };
+  const fmtResetAt = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  };
+  const BURNLINE_COLORS = {
+    blue: 'var(--blue)',
+    green: 'var(--green)',
+    amber: 'var(--amber)',
+    red: 'var(--red)',
+    muted: 'var(--text-3)',
+  };
+  function getBurnline(b) {
+    const bl = b?.burnline;
+    if (bl) {
+      return { ...bl, color: BURNLINE_COLORS[bl.tone] || 'var(--green)' };
+    }
+    return {
+      status: 'on_track',
+      tone: 'green',
+      targetPct: Number(b?.expectedRemainingPct) || 0,
+      color: 'var(--green)',
+      label: 'On track',
+      safePace: '—',
+    };
+  }
+
+  function ringNotchSvg(expectedPct, color) {
+    const p = Math.max(0, Math.min(100, Number(expectedPct) || 0));
+    const rad = (p / 100) * Math.PI * 2;
+    const x1 = (27 + (RING_R - 4.2) * Math.cos(rad)).toFixed(2);
+    const y1 = (27 + (RING_R - 4.2) * Math.sin(rad)).toFixed(2);
+    const x2 = (27 + (RING_R + 4.2) * Math.cos(rad)).toFixed(2);
+    const y2 = (27 + (RING_R + 4.2) * Math.sin(rad)).toFixed(2);
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ring-gap)" stroke-width="4.4" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>`;
+  }
+
+  const toneForRemaining = (pct) => {
+    if (pct <= state.prefs.critPct) return { color: 'var(--red)', cls: 'tone-crit' };
+    if (pct <= state.prefs.warnPct) return { color: 'var(--amber)', cls: 'tone-warn' };
+    return { color: 'var(--green)', cls: 'tone-good' };
+  };
+  const toneForContext = (pct) => {
+    if (pct >= 85) return { color: 'var(--red)', cls: 'tone-crit' };
+    if (pct >= 65) return { color: 'var(--amber)', cls: 'tone-warn' };
+    return { color: 'var(--blue)', cls: '' };
+  };
+
+  function saveLocalPrefs() {
+    localStorage.setItem('am.theme', state.prefs.theme);
+    localStorage.setItem('am.qStyle', state.prefs.qStyle);
+    localStorage.setItem('am.tbStyle', state.prefs.titlebarStyle);
+    localStorage.setItem('am.cpStyle', state.prefs.composerStyle);
+    localStorage.setItem('am.currency', state.prefs.currency);
+    localStorage.setItem('am.inrRate', String(state.prefs.inrRate));
+  }
+
+  function getSidecarToken() {
+    try {
+      const cfg = window.__ANTIGRAVITY_SIDECAR_CONFIG__;
+      if (cfg && typeof cfg.token === 'string' && cfg.token) return cfg.token;
+    } catch {}
+    try {
+      const rawSearch =
+        typeof window.__ANTIGRAVITY_SIDECAR_SEARCH__ === 'string' && window.__ANTIGRAVITY_SIDECAR_SEARCH__
+          ? window.__ANTIGRAVITY_SIDECAR_SEARCH__
+          : window.location.search || '';
+      const q = rawSearch && !rawSearch.startsWith('?') ? `?${rawSearch}` : rawSearch;
+      const t = new URLSearchParams(q).get('token');
+      if (t) return t;
+    } catch {}
+    return '';
+  }
+
+  function apiPost(path, payload) {
+    const token = getSidecarToken();
+    const url = token
+      ? `${path}${path.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`
+      : path;
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['x-sidecar-token'] = token;
+    const body = payload !== undefined ? JSON.stringify(payload) : '{}';
+    if (window.sidecar && typeof window.sidecar.fetch === 'function') {
+      return window.sidecar.fetch(url, { method: 'POST', headers, body });
+    }
+    return fetch(url, { method: 'POST', headers, body });
+  }
+
+  function pushPrefs(patch) {
+    Object.assign(state.prefs, patch);
+    saveLocalPrefs();
+    syncControlStates();
+    if (patch.refreshMs) restartPoller();
+    if (state.data) renderAll();
+    apiPost('/api/prefs', patch).catch(() => {});
+  }
+
+  function syncControlStates() {
+    document.documentElement.setAttribute('data-theme', state.prefs.theme);
+    document.querySelectorAll('[data-theme-btn]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.themeBtn === state.prefs.theme)
+    );
+    document.querySelectorAll('[data-qstyle]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.qstyle === state.prefs.qStyle)
+    );
+    document.querySelectorAll('[data-tbstyle]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.tbstyle === state.prefs.titlebarStyle)
+    );
+    document.querySelectorAll('[data-cpstyle]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.cpstyle === state.prefs.composerStyle)
+    );
+    document.querySelectorAll('[data-pm-target]').forEach((b) => {
+      const on = state.prefs[b.dataset.pmTarget] !== false;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('[data-cur]').forEach((b) =>
+      b.classList.toggle('active', b.dataset.cur === state.prefs.currency)
+    );
+    document.querySelectorAll('[data-refresh]').forEach((b) =>
+      b.classList.toggle('active', Number(b.dataset.refresh) === Number(state.prefs.refreshMs))
+    );
+    document.querySelectorAll('[data-pref-toggle]').forEach((b) => {
+      b.classList.toggle('on', Boolean(state.prefs[b.dataset.prefToggle]));
+    });
+    const inrEl = document.getElementById('inrRateInput');
+    if (document.activeElement !== inrEl) inrEl.value = state.prefs.inrRate;
+  }
+
+  function applyTab(tab) {
+    state.tab = tab;
+    localStorage.setItem('am.tab', tab);
+    document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    ['live', 'usage', 'chats', 'settings'].forEach((id) =>
+      document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab)
+    );
+    if (tab === 'usage' && state.data) renderUsage();
+  }
+
+  function applyRange(r) {
+    state.range = r;
+    state.selectedUsageKey = null;
+    localStorage.setItem('am.range', r);
+    document.querySelectorAll('[data-range]').forEach((b) => b.classList.toggle('active', b.dataset.range === r));
+    renderUsage();
+  }
+
+  // Inline expandable detail markup helpers (click-to-expand, no hover fade-away)
+
+  function quotaPopoverHtml(poolName, b, matched = true, weeklyBucket = null) {
+    const tone = toneForRemaining(b.remainingPct);
+    const mismatchNote = !matched
+      ? `<div class="pop-note" style="margin:0 0 6px;color:var(--amber);">No separate pool reported for ${esc(state.data?.selectedModel || 'this model')} — showing ${esc(poolName)}.</div>`
+      : '';
+    const bl = getBurnline(b, weeklyBucket);
+    const blCol = (t) => BURNLINE_COLORS[t] || 'var(--text-2)';
+    const liveRows = bl.liveBurnLabel
+      ? `<div class="pop-row"><span class="k">Liveburn</span><span class="v" style="color:${blCol(bl.liveBurnTone)}">${esc(bl.liveBurnLabel)}</span></div>`
+      : '';
+    const estBlock = b.estRemainingTokens != null
+      ? `<div class="pop-row"><span class="k">Tokens Left</span><span class="v">~${fmtTok(b.estRemainingTokens)}</span></div>`
+      : `<div class="pop-row"><span class="k">Tokens Left</span><span class="v" style="color:var(--text-3)">Needs &ge;2% used</span></div>`;
+    return `
+      <div class="pop-title"><span>${esc(b.label)}</span><span class="${tone.cls}">${b.remainingPct.toFixed(1)}% left</span></div>
+      <div class="pop-sub">Resets in ${fmtCountdown(b.remainingMs)} (${esc(fmtResetAt(b.resetTime))})</div>
+      ${mismatchNote}
+      <div class="pop-div"></div>
+      <div class="pop-row"><span class="k" style="font-weight:600;color:var(--text);">Burnline</span><span class="v" style="color:${bl.color}">${esc(bl.label)}</span></div>
+      ${liveRows}
+      <div class="pop-row"><span class="k">Safe speed</span><span class="v">${esc(bl.safePace)}</span></div>
+      <div class="pop-div"></div>
+      <div class="pop-row"><span class="k">Session usage</span><span class="v">${b.usedPct.toFixed(1)}% · ${fmtTok(b.cycleTokens)}</span></div>
+      <div class="pop-row"><span class="k">Session cost</span><span class="v">${fmtMoney(b.cycleCostUsd)}</span></div>
+      ${estBlock}`;
+  }
+
+  function contextPopoverHtml(ctx) {
+    if (ctx.compacted) {
+      return `
+        <div class="pop-title"><span>Context Window</span><span class="tone-good">Compacted</span></div>
+        <div class="pop-sub">Was ${fmtTok(ctx.preCompactTokens ?? ctx.usedTokens)} / ${fmtTok(ctx.maxTokens)} (${(ctx.preCompactPct ?? ctx.pct).toFixed(1)}%)</div>
+        <div class="pop-note" style="margin-top:0;">Context was compacted. Antigravity reports the exact new token count on your next message.</div>`;
+    }
+    const rows = (ctx.groups || []).map((g) => `
+      <div class="pop-row">
+        <span class="k"><span class="dot-swatch" style="background:${g.color}"></span>${esc(g.name)}</span>
+        <span class="v">${fmtTok(g.tokens)} <span style="color:var(--text-3);font-weight:400">${g.pct.toFixed(0)}%</span></span>
+      </div>`).join('');
+    return `
+      <div class="pop-title"><span>Context Window</span><span>${ctx.pct.toFixed(1)}% used</span></div>
+      <div class="pop-sub">${fmtTok(ctx.usedTokens)} / ${fmtTok(ctx.maxTokens)} tokens used</div>
+      ${rows || '<div class="pop-note">No breakdown reported for this step.</div>'}
+      <div class="pop-div"></div>
+      <div class="pop-row"><span class="k">Free headroom</span><span class="v">${fmtTok(Math.max(0, ctx.maxTokens - ctx.usedTokens))}</span></div>`;
+  }
+
+  function renderQuota() {
+    const container = document.getElementById('quotaContainer');
+    const pools = state.data?.quotaPools || [];
+    if (!pools.length) {
+      container.innerHTML = `<div class="empty">${esc(state.data?.error || 'Waiting for quota data…')}</div>`;
+      return;
+    }
+    const pm = state.data?.activePoolMatch;
+    const activeIdx = pm && typeof pm.poolIndex === 'number' && pools[pm.poolIndex] ? pm.poolIndex : 0;
+    const matched = pm ? Boolean(pm.matched) : true;
+    const selModel = state.data?.selectedModel || state.data?.activeChat?.activeModel || '';
+
+    // Show honest note only when selected model isn't covered by any returned pool
+    const poolNotice = !matched
+      ? `<div style="font-size:10px;color:var(--amber);margin:-4px 0 8px;">No separate quota pool reported for ${esc(selModel)} — showing ${esc(pools[activeIdx].name)}</div>`
+      : '';
+
+    // When an account has multiple shared pools (e.g. Gemini + Claude & GPT), render each clearly
+    const poolsToRender = pools.length > 1
+      ? pools.map((p, idx) => ({ p, isActive: idx === activeIdx }))
+      : [{ p: pools[activeIdx], isActive: matched }];
+
+    const sectionsHtml = poolsToRender.map(({ p, isActive }, pIdx) => {
+      const buckets = p.buckets || [];
+      const wkBucket = buckets.find((x) => x.window === 'weekly') || null;
+      const groupHead = pools.length > 1
+        ? `<div style="display:flex;align-items:center;justify-content:space-between;margin:${pIdx > 0 ? '10px' : '0'} 0 6px;">
+             <span style="font-size:10.5px;font-weight:600;color:${isActive ? 'var(--text)' : 'var(--text-2)'};">${esc(p.name)}</span>
+             ${isActive ? '<span class="tag ok">Active</span>' : ''}
+           </div>`
+        : '';
+
+      const hasPoolSel = buckets.some((_, i) => state.expandedQuota === `${pIdx}:${i}`);
+      if (state.prefs.qStyle === 'rings') {
+        return `${groupHead}<div class="rings-grid${hasPoolSel ? ' has-sel' : ''}">${buckets.map((b, i) => {
+          const tone = toneForRemaining(b.remainingPct);
+          const offset = RING_C * (1 - b.remainingPct / 100);
+          const bl = getBurnline(b, wkBucket);
+          const notch = state.prefs.paceOnRings !== false ? ringNotchSvg(bl.targetPct, bl.color) : '';
+          const qKey = `${pIdx}:${i}`;
+          const isExp = state.expandedQuota === qKey;
+          return `<div class="ring-tile expandable${isExp ? ' expanded' : ''}" data-pidx="${pIdx}" data-bidx="${i}" role="button" tabindex="0" aria-expanded="${isExp}">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 54 54">
+                <circle class="ring-track" cx="27" cy="27" r="${RING_R}"/>
+                <circle class="ring-fill" cx="27" cy="27" r="${RING_R}" stroke="${tone.color}" stroke-dasharray="${RING_C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+                ${notch}
+              </svg>
+              <div class="ring-center">${Math.round(b.remainingPct)}%</div>
+            </div>
+            <div class="ring-meta">
+              <div class="ring-title">${esc(b.shortLabel === '5h' ? '5-Hour' : 'Weekly')}</div>
+              <div class="ring-sub">Resets ${fmtCountdown(b.remainingMs)}</div>
+            </div>
+          </div>`;
+        }).join('')}</div>`;
+      }
+
+      return `${groupHead}<div class="bars-list${hasPoolSel ? ' has-sel' : ''}">${buckets.map((b, i) => {
+        const tone = toneForRemaining(b.remainingPct);
+        const scale = Math.max(0, Math.min(1, b.remainingPct / 100));
+        const bl = getBurnline(b, wkBucket);
+        const paceLeft = Math.max(0, Math.min(100, bl.targetPct));
+        const estLine = b.estRemainingTokens != null ? `~${fmtTok(b.estRemainingTokens)} left` : `Session ${fmtTok(b.cycleTokens)}`;
+        const qKey = `${pIdx}:${i}`;
+        const isExp = state.expandedQuota === qKey;
+        return `<div class="bar-item expandable${isExp ? ' expanded' : ''}" data-pidx="${pIdx}" data-bidx="${i}" role="button" tabindex="0" aria-expanded="${isExp}">
+          <div class="bar-top">
+            <span class="bar-name">${esc(b.label)} Remaining</span>
+            <span class="bar-pct ${tone.cls}">${b.remainingPct.toFixed(1)}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="background:${tone.color};transform:scaleX(${scale.toFixed(4)})"></div>
+            ${state.prefs.paceOnBars !== false ? `<span class="pace-tick" style="left:${paceLeft.toFixed(1)}%;background:${bl.color}" title="Burnline"></span>` : ''}
+          </div>
+          <div class="bar-foot"><span>Resets in ${fmtCountdown(b.remainingMs)}</span><span>${esc(estLine)}</span></div>
+        </div>`;
+      }).join('')}</div>`;
+    }).join('');
+
+    let expandedHtml = '';
+    if (state.expandedQuota) {
+      const [ep, eb] = state.expandedQuota.split(':').map(Number);
+      const entry = poolsToRender[ep];
+      const bucket = entry?.p?.buckets?.[eb];
+      if (bucket) {
+        const wkB = (entry.p.buckets || []).find((x) => x.window === 'weekly') || null;
+        expandedHtml = `<div class="detail-drawer">${quotaPopoverHtml(entry.p.name, bucket, pools.length > 1 ? true : matched, wkB)}</div>`;
+      }
+    }
+
+    container.innerHTML = poolNotice + sectionsHtml + expandedHtml;
+    container.querySelectorAll('[data-bidx]').forEach((el) => {
+      const qKey = `${el.dataset.pidx}:${el.dataset.bidx}`;
+      const toggle = () => {
+        state.expandedQuota = state.expandedQuota === qKey ? null : qKey;
+        renderQuota();
+      };
+      el.addEventListener('click', toggle);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  function renderContext() {
+    const el = document.getElementById('contextContainer');
+    const lbl = document.getElementById('ctxPctLabel');
+    const ctx = state.data?.activeChat?.context;
+    if (!ctx || !ctx.maxTokens) {
+      lbl.textContent = '—';
+      el.innerHTML = `<div class="empty" style="padding:10px;">No active conversation context yet.</div>`;
+      return;
+    }
+    const detailHtml = state.expandedCtx ? `<div class="detail-drawer">${contextPopoverHtml(ctx)}</div>` : '';
+    const bindCtxToggle = () => {
+      const row = document.getElementById('ctxHoverTarget');
+      if (!row) return;
+      const toggle = () => {
+        state.expandedCtx = !state.expandedCtx;
+        renderContext();
+      };
+      row.addEventListener('click', toggle);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    };
+    if (ctx.compacted) {
+      lbl.textContent = 'Compacted';
+      lbl.className = 'tone-good';
+      el.innerHTML = `
+        <div class="ctx-row expandable${state.expandedCtx ? ' expanded' : ''}" id="ctxHoverTarget" role="button" tabindex="0" aria-expanded="${state.expandedCtx}">
+          <div class="ring-wrap sm">
+            <svg viewBox="0 0 46 46">
+              <circle class="ring-track" cx="23" cy="23" r="${CTX_R}" style="stroke-width:5"/>
+              <circle class="ring-fill" cx="23" cy="23" r="${CTX_R}" stroke="var(--green)" style="stroke-width:5" stroke-dasharray="${CTX_C.toFixed(2)}" stroke-dashoffset="${CTX_C.toFixed(2)}"/>
+            </svg>
+            <div class="ring-center" style="font-size:12px;color:var(--green);">✓</div>
+          </div>
+          <div class="ctx-info">
+            <div class="ctx-headline">
+              <span class="ctx-title">${esc(state.data.activeChat.title)}</span>
+              <span class="ctx-nums">Was ${fmtTok(ctx.preCompactTokens ?? ctx.usedTokens)}</span>
+            </div>
+            <div style="font-size:10.5px;color:var(--text-2);">Context compacted · new count updates on next reply.</div>
+          </div>
+        </div>${detailHtml}`;
+      bindCtxToggle();
+      return;
+    }
+    const tone = toneForContext(ctx.pct);
+    lbl.textContent = `${ctx.pct.toFixed(1)}%`;
+    lbl.className = tone.cls;
+    const offset = CTX_C * (1 - ctx.pct / 100);
+    const segs = (ctx.groups || []).map((g) => `<span style="width:${g.windowPct.toFixed(2)}%;background:${g.color}"></span>`).join('');
+    const chips = state.prefs.showCtxChips
+      ? `<div class="ctx-chips">${(ctx.groups || []).slice(0, 5).map((g) => `<span class="ctx-chip"><span class="dot-swatch" style="background:${g.color}"></span>${esc(g.name)} ${fmtTok(g.tokens)}</span>`).join('')}</div>`
+      : '';
+    const compactHint = ctx.pct >= 85
+      ? `<div style="margin-top:6px;font-size:10px;font-weight:500;color:var(--red);">Nearly full — run /compact to free space.</div>`
+      : ctx.pct >= 65
+        ? `<div style="margin-top:6px;font-size:10px;font-weight:500;color:var(--amber);">Getting full — consider /compact soon.</div>`
+        : '';
+    el.innerHTML = `
+      <div class="ctx-row expandable${state.expandedCtx ? ' expanded' : ''}" id="ctxHoverTarget" role="button" tabindex="0" aria-expanded="${state.expandedCtx}">
+        <div class="ring-wrap sm">
+          <svg viewBox="0 0 46 46">
+            <circle class="ring-track" cx="23" cy="23" r="${CTX_R}" style="stroke-width:5"/>
+            <circle class="ring-fill" cx="23" cy="23" r="${CTX_R}" stroke="${tone.color}" style="stroke-width:5" stroke-dasharray="${CTX_C.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
+          </svg>
+          <div class="ring-center" style="font-size:10.5px;">${Math.round(ctx.pct)}%</div>
+        </div>
+        <div class="ctx-info">
+          <div class="ctx-headline">
+            <span class="ctx-title">${esc(state.data.activeChat.title)}</span>
+            <span class="ctx-nums">${fmtTok(ctx.usedTokens)} / ${fmtTok(ctx.maxTokens)}</span>
+          </div>
+          <div class="ctx-seg-bar">${segs}</div>
+          ${chips}
+          ${compactHint}
+        </div>
+      </div>${detailHtml}`;
+    bindCtxToggle();
+  }
+
+  function renderCache() {
+    const el = document.getElementById('cacheContainer');
+    const lbl = document.getElementById('cachePctLabel');
+    const c = state.data?.activeChat;
+    if (!c) {
+      lbl.textContent = '—';
+      lbl.className = '';
+      el.innerHTML = `<div class="empty" style="padding:10px;">No active chat cache data yet.</div>`;
+      return;
+    }
+    const ca = c.cacheReadTokens || 0;
+    const inp = c.inputTokens || 0;
+    const totalPrompt = ca + inp;
+    const hitPct = c.cacheHitPct || 0;
+    const freshPct = totalPrompt > 0 ? Math.max(0, 100 - hitPct) : 0;
+    const toneCls = hitPct >= 70 ? 'tone-good' : hitPct >= 40 ? 'tone-warn' : '';
+    lbl.textContent = totalPrompt > 0 ? `${hitPct.toFixed(1)}% hit` : '—';
+    lbl.className = toneCls;
+
+    const last = c.lastStep;
+    const lastIn = last?.inputTokens || 0;
+    const lastCa = last?.cacheReadTokens || 0;
+    const lastOut = last?.outputTokens || 0;
+    const lastTotal = lastIn + lastCa + lastOut;
+    const lastCost = Number(last?.costUsd) || 0;
+    const saved = Number(c.cacheSavingsUsd) || 0;
+    const recent = (c.recentSteps || []).slice(0, 5);
+    const hasRecent = recent.length > 0;
+    const isExp = Boolean(state.expandedCacheHistory);
+
+    const historyHtml = isExp && hasRecent
+      ? `<div class="detail-drawer" style="margin-top:6px;padding:7px 9px;">
+          ${recent.map((s) => {
+            const st = Number(s.totalTokens) || (s.inputTokens || 0) + (s.cacheReadTokens || 0) + (s.outputTokens || 0);
+            const sc = Number(s.costUsd) || 0;
+            return `<div class="pop-row"><span class="k">#${s.index}</span><span class="v">${fmtTok(st)} tokens · ${fmtMoney(sc)}</span></div>`;
+          }).join('')}
+        </div>`
+      : '';
+
+    el.innerHTML = `
+      <div class="ctx-seg-bar" style="height:8px;">
+        <span style="width:${hitPct.toFixed(2)}%;background:var(--green);" title="Cached"></span>
+        <span style="width:${freshPct.toFixed(2)}%;background:var(--blue);opacity:0.55;" title="Fresh input"></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:10px;color:var(--text-2);">
+        <span class="ctx-chip"><span class="dot-swatch" style="background:var(--green);"></span>Cached ${hitPct.toFixed(0)}%</span>
+        <span class="ctx-chip"><span class="dot-swatch" style="background:var(--blue);opacity:0.65;"></span>Fresh ${freshPct.toFixed(0)}%</span>
+      </div>
+      <div class="kpi-grid cols-3" style="margin-top:9px;">
+        <div class="kpi"><div class="kpi-label">Cached</div><div class="kpi-val">${fmtTok(ca)}</div></div>
+        <div class="kpi"><div class="kpi-label">Fresh Input</div><div class="kpi-val">${fmtTok(inp)}</div></div>
+        <div class="kpi"><div class="kpi-label">Est. Saved</div><div class="kpi-val ${saved > 0 ? 'tone-good' : ''}">${saved > 0 ? `~${fmtMoney(saved)}` : '—'}</div></div>
+      </div>
+      <div class="pop-div" style="margin:9px 0 7px;"></div>
+      ${hasRecent
+        ? `<button type="button" class="cache-last-btn" id="cacheLastRow" aria-expanded="${isExp}">
+            <span class="k">Last reply</span>
+            <span class="v">${lastTotal > 0 ? `${fmtTok(lastTotal)} tokens · ${fmtMoney(lastCost)}` : '—'}<svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </button>`
+        : `<div class="pop-row"><span class="k">Last reply</span><span class="v">—</span></div>`}
+      ${historyHtml}
+      <div class="pop-note" style="margin-top:6px;">Total tokens &amp; est. cost for your last reply. Tap to see last 5.</div>`;
+
+    const lastRow = document.getElementById('cacheLastRow');
+    if (lastRow && hasRecent) {
+      lastRow.addEventListener('click', () => {
+        state.expandedCacheHistory = !state.expandedCacheHistory;
+        renderCache();
+      });
+    }
+  }
+
+  function renderKpis() {
+    const c = state.data?.activeChat;
+    const last = c?.lastStep;
+    const tpsWrap = document.getElementById('kpiTpsWrap');
+    const grid = document.getElementById('kpiGrid');
+    tpsWrap.classList.toggle('hidden', !state.prefs.showSpeed);
+    grid.classList.toggle('cols-2', !state.prefs.showSpeed);
+    grid.classList.toggle('cols-3', Boolean(state.prefs.showSpeed));
+
+    document.getElementById('kpiTps').textContent =
+      last?.tps != null ? `${last.tps.toFixed(1)} t/s` : c?.avgTps != null ? `${c.avgTps.toFixed(1)} t/s` : '—';
+    document.getElementById('kpiTtft').textContent =
+      last?.ttftSec != null ? `${last.ttftSec.toFixed(2)}s` : c?.avgTtftSec != null ? `${c.avgTtftSec.toFixed(2)}s` : '—';
+    document.getElementById('kpiCost').textContent = c ? fmtMoney(c.costUsd) : '—';
+  }
+
+  function fmtPeriodLabel(key, range) {
+    if (!key) return '—';
+    const d = new Date(range === 'monthly' || range === 'all' ? `${key}-01T00:00:00` : `${key}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return key;
+    if (range === 'monthly' || range === 'all') {
+      return d.toLocaleDateString([], { month: 'short', year: 'numeric' });
+    }
+    if (range === 'weekly') {
+      return `Wk of ${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
+    }
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    if (key === todayKey) return 'Today';
+    const yest = new Date(now); yest.setDate(yest.getDate() - 1);
+    const yestKey = `${yest.getFullYear()}-${String(yest.getMonth() + 1).padStart(2, '0')}-${String(yest.getDate()).padStart(2, '0')}`;
+    if (key === yestKey) return 'Yesterday';
+    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  }
+
+  function renderUsage() {
+    const agg = state.data?.aggregates;
+    if (!agg) return;
+    const t = agg.totals;
+    const range = state.range;
+    const isAll = range === 'all';
+    const series = agg[range] || [];
+    const spanText = series.length > 1
+      ? `${fmtPeriodLabel(series[0].key, range)} → ${fmtPeriodLabel(series[series.length - 1].key, range)}`
+      : series.length === 1 ? fmtPeriodLabel(series[0].key, range) : 'No history yet';
+
+    const curLabelMap = { daily: 'Today', weekly: 'This Week', monthly: 'This Month', all: 'All-Time' };
+    const unitMap = { daily: 'Day', weekly: 'Week', monthly: 'Month', all: 'Month' };
+    const titleMap = { daily: 'Daily Breakdown', weekly: 'Weekly Breakdown', monthly: 'Monthly Breakdown', all: 'All-Time Breakdown' };
+
+    const periodTokens = series.reduce((s, d) => s + (d.tokens || 0), 0);
+    const periodIn = series.reduce((s, d) => s + (d.inputTokens || 0), 0);
+    const periodCache = series.reduce((s, d) => s + (d.cacheReadTokens || 0), 0);
+    const periodOut = series.reduce((s, d) => s + (d.outputTokens || 0), 0);
+    const now = new Date();
+    const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const curMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const todayRow = (agg.daily || []).find((d) => d.key === todayKey) || { inputTokens: 0, cacheReadTokens: 0, outputTokens: 0, calls: 0 };
+    const thisMonth = (agg.monthly || []).find((m) => m.key === curMonthKey) || { costUsd: 0, tokens: 0, calls: 0 };
+
+    document.getElementById('usageCurrencyLabel').textContent = '';
+    document.getElementById('usageChartTitle').textContent = isAll ? `All-Time (${spanText})` : `Usage History`;
+
+    const ioIn = todayRow.inputTokens || 0;
+    const ioOut = todayRow.outputTokens || 0;
+    const ioCalls = todayRow.calls || 0;
+    const ioTotal = Math.max(1, ioIn + ioOut);
+    const inShare = (ioIn / ioTotal) * 100;
+    const outShare = (ioOut / ioTotal) * 100;
+    const cTok = todayRow.cacheReadTokens || 0;
+    const todayPrompt = ioIn + cTok;
+    const cPct = todayPrompt > 0 ? (cTok / todayPrompt) * 100 : 0;
+    const cTone = cPct >= 70 ? 'tone-good' : cPct >= 40 ? 'tone-warn' : '';
+    const cColor = cPct >= 70 ? 'var(--green)' : cPct >= 40 ? 'var(--amber)' : 'var(--blue)';
+
+    document.getElementById('usageSummary').innerHTML = `
+      <div class="summary-row-3">
+        <div class="summary-seg current"><div class="kpi-label">Today</div><div class="summary-val">${fmtMoney(t.todayCostUsd)}</div><div class="summary-sub">${fmtTok(t.todayTokens)} tokens</div></div>
+        <div class="summary-seg"><div class="kpi-label">This Month</div><div class="summary-val">${fmtMoney(thisMonth.costUsd)}</div><div class="summary-sub">${fmtTok(thisMonth.tokens)} tokens</div></div>
+        <div class="summary-seg"><div class="kpi-label">All-Time</div><div class="summary-val">${fmtMoney(t.costUsd)}</div><div class="summary-sub">${fmtTok(t.tokens)} tokens</div></div>
+      </div>
+      <div class="summary-row-2">
+        <div class="summary-tile">
+          <div class="kpi-label">Input / Output · Today</div>
+          <div class="summary-val">${fmtTok(ioIn)} <span style="color:var(--text-3);font-weight:400;">/</span> ${fmtTok(ioOut)}</div>
+          <div class="mini-meter"><span style="width:${inShare.toFixed(1)}%;background:var(--blue);opacity:0.75;"></span><span style="width:${Math.max(outShare, ioOut > 0 ? 3 : 0).toFixed(1)}%;background:var(--amber);"></span></div>
+          <div class="summary-sub">${ioCalls.toLocaleString()} calls today</div>
+        </div>
+        <div class="summary-tile">
+          <div class="kpi-label">Cache Read · Today</div>
+          <div class="summary-val ${cTone}">${cPct.toFixed(1)}%</div>
+          <div class="mini-meter"><span style="width:${Math.max(0, Math.min(100, cPct)).toFixed(1)}%;background:${cColor};"></span></div>
+          <div class="summary-sub">${fmtTok(cTok)} tokens reused</div>
+        </div>
+      </div>`;
+
+    const chartEl = document.getElementById('usageChart');
+    const axisEl = document.getElementById('usageAxis');
+    const detailEl = document.getElementById('usageDetail');
+    const toDateKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    // Square-root scale relative to peak so light/normal days stay dark green
+    // and only genuinely heavy/peak days light up the brightest shade.
+    const makeLevelFn = (values) => {
+      const max = Math.max(0, ...values);
+      if (max <= 0) return () => 0;
+      return (tok) => {
+        if (!tok || tok <= 0) return 0;
+        const r = Math.sqrt(tok / max);
+        if (r >= 0.78) return 4;
+        if (r >= 0.55) return 3;
+        if (r >= 0.35) return 2;
+        return 1;
+      };
+    };
+    const renderDetail = (item, label) => {
+      detailEl.innerHTML = item
+        ? `<div class="detail-drawer">
+            <div class="pop-title"><span>${esc(label)}</span><span>${fmtMoney(item.costUsd)}</span></div>
+            <div class="pop-row"><span class="k">Total tokens</span><span class="v">${fmtTok(item.tokens)}</span></div>
+            <div class="pop-row"><span class="k">Input / Cache</span><span class="v">${fmtTok(item.inputTokens)} / ${fmtTok(item.cacheReadTokens)}</span></div>
+            <div class="pop-row"><span class="k">Output</span><span class="v">${fmtTok(item.outputTokens)}</span></div>
+            <div class="pop-row"><span class="k">Calls</span><span class="v">${item.calls.toLocaleString()}</span></div>
+          </div>`
+        : `<div class="chart-hint">Click any square for full breakdown</div>`;
+    };
+    const selectKey = (key) => {
+      state.selectedUsageKey = state.selectedUsageKey === key ? null : key;
+      renderUsage();
+    };
+    const hmTip = document.getElementById('hmTip');
+    const hideHmTip = () => { if (hmTip) hmTip.classList.remove('open'); };
+    const bindHmTips = () => {
+      chartEl.querySelectorAll('[data-tip]').forEach((btn) => {
+        btn.addEventListener('pointerenter', () => {
+          if (!hmTip) return;
+          hmTip.textContent = btn.dataset.tip;
+          const r = btn.getBoundingClientRect();
+          const cx = Math.max(70, Math.min(window.innerWidth - 70, r.left + r.width / 2));
+          const cy = Math.max(36, r.top);
+          hmTip.style.left = `${cx}px`;
+          hmTip.style.top = `${cy}px`;
+          hmTip.classList.add('open');
+        });
+        btn.addEventListener('pointerleave', hideHmTip);
+        btn.addEventListener('click', hideHmTip);
+      });
+    };
+    hideHmTip();
+    const legendHtml = (leftTxt) =>
+      `<span>${esc(leftTxt)}</span><span class="hm-legend-scale">Less <i></i><i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i> More</span>`;
+
+    // Current-month calendar view for Daily
+    if (range === 'daily') {
+      const dailyList = agg.dailyAll || agg.daily || [];
+      const dayMap = new Map(dailyList.map((d) => [d.key, d]));
+      const yr = now.getFullYear();
+      const mo = now.getMonth();
+      const monthName = now.toLocaleDateString([], { month: 'long' });
+      const curPrefix = `${yr}-${String(mo + 1).padStart(2, '0')}-`;
+      const daysInMonth = new Date(yr, mo + 1, 0).getDate();
+      const firstDow = (new Date(yr, mo, 1).getDay() + 6) % 7; // 0=Mon..6=Sun
+      const todayKey = toDateKey(now);
+      const monthToks = [];
+      let maxTok = 0;
+      let activeDays = 0;
+      for (let d = 1; d <= daysInMonth; d += 1) {
+        const k = `${curPrefix}${String(d).padStart(2, '0')}`;
+        const tok = dayMap.get(k)?.tokens || 0;
+        monthToks.push(tok);
+        if (tok > maxTok) maxTok = tok;
+        if (tok > 0) activeDays += 1;
+      }
+      const levelFor = makeLevelFn(monthToks);
+      document.getElementById('usageCurrencyLabel').textContent = maxTok > 0
+        ? `${monthName} ${yr} · Peak ${fmtTok(maxTok)}`
+        : `${monthName} ${yr}`;
+
+      const blanks = Array.from({ length: firstDow }, () => `<span class="cal-day blank"></span>`).join('');
+      const dayCells = Array.from({ length: daysInMonth }, (_, idx) => {
+        const d = idx + 1;
+        const k = `${curPrefix}${String(d).padStart(2, '0')}`;
+        const entry = dayMap.get(k);
+        const tok = entry?.tokens || 0;
+        const isFuture = k > todayKey;
+        const isToday = k === todayKey;
+        const isSel = state.selectedUsageKey === k;
+        const lv = isFuture ? 0 : levelFor(tok);
+        const tip = `${fmtPeriodLabel(k, 'daily')} · ${tok > 0 ? `${fmtTok(tok)} tokens` : isFuture ? 'Upcoming' : 'No usage'}`;
+        if (isFuture) {
+          return `<div class="cal-day future" data-tip="${esc(tip)}"><span>${d}</span></div>`;
+        }
+        return `<button type="button" class="cal-day${lv ? ` lv-${lv}` : ''}${isToday ? ' today' : ''}${isSel ? ' selected' : ''}" data-hkey="${esc(k)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+          <span>${d}</span>
+          ${tok > 0 ? `<span class="cal-day-tok">${fmtTok(tok).replace(/\.0([kMB])$/, '$1')}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      chartEl.innerHTML = `
+        <div class="hm-box">
+          <div class="cal-head"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+          <div class="cal-grid">${blanks}${dayCells}</div>
+          <div class="hm-foot" style="margin-top:10px;">
+            <span class="hm-sync"><svg class="hm-sync-arch" viewBox="0 0 180 180" fill="none" aria-hidden="true"><path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="currentColor"/></svg>${activeDays} active days in ${esc(monthName)}</span>
+            <span class="hm-legend-scale">Less <i></i><i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i> More</span>
+          </div>
+        </div>`;
+
+      axisEl.innerHTML = '';
+      const selEntry = state.selectedUsageKey ? dayMap.get(state.selectedUsageKey) || { key: state.selectedUsageKey, tokens: 0, inputTokens: 0, cacheReadTokens: 0, outputTokens: 0, costUsd: 0, calls: 0 } : null;
+      renderDetail(selEntry, selEntry ? fmtPeriodLabel(selEntry.key, 'daily') : '');
+      chartEl.querySelectorAll('[data-hkey]').forEach((btn) => {
+        btn.addEventListener('click', () => selectKey(btn.dataset.hkey));
+      });
+      bindHmTips();
+      return;
+    }
+
+    // Fixed-size scrollable GitHub contribution calendar (#ghContribCard style) for All:
+    // dynamic year pills (2026, 2027, ...) keep each year intact while the top All-Time card spans all years.
+    if (range === 'all') {
+      const dailyList = agg.dailyAll || agg.daily || [];
+      const dayMap = new Map(dailyList.map((d) => [d.key, d]));
+      const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const curYr = now.getFullYear();
+      const yearSet = new Set([curYr]);
+      for (const d of dailyList) {
+        const y = Number(String(d.key || '').slice(0, 4));
+        if (Number.isInteger(y) && y >= 2020) yearSet.add(y);
+      }
+      const years = [...yearSet].sort((a, b) => a - b);
+      const yr = years.includes(state.selectedYear) ? state.selectedYear : curYr;
+      state.selectedYear = yr;
+
+      const yearPrefix = `${yr}-`;
+      let startMonth = 0;
+      if (yr === years[0]) {
+        const firstActive = dailyList
+          .filter((d) => d.key.startsWith(yearPrefix) && d.tokens > 0)
+          .sort((a, b) => a.key.localeCompare(b.key))[0];
+        if (firstActive) {
+          const m = Number(firstActive.key.slice(5, 7)) - 1;
+          if (m >= 0 && m <= 11) startMonth = m;
+        }
+      }
+
+      const rangeStart = new Date(yr, startMonth, 1);
+      const startD = new Date(rangeStart);
+      // Align start back to Sunday (GitHub week starts Sun: 0=Sun..6=Sat)
+      startD.setDate(startD.getDate() - startD.getDay());
+      const endD = new Date(yr, 11, 31);
+
+      const cells = [];
+      let maxTok = 0;
+      const weeks = [];
+      let cur = new Date(startD);
+      while (cur <= endD || cur.getDay() !== 0) {
+        const wIdx = Math.floor(cells.length / 7);
+        if (weeks[wIdx] === undefined && cur >= rangeStart && cur.getFullYear() === yr) weeks[wIdx] = cur.getMonth();
+        const k = toDateKey(cur);
+        const isPad = cur < rangeStart || cur > endD || cur.getFullYear() !== yr;
+        const isFuture = cur > todayD && !isPad;
+        const entry = isPad ? null : (dayMap.get(k) || null);
+        if (entry && entry.tokens > maxTok) maxTok = entry.tokens;
+        cells.push({ key: k, date: new Date(cur), entry, isFuture, isPad, month: cur.getMonth(), day: cur.getDate() });
+        cur.setDate(cur.getDate() + 1);
+      }
+
+      const numWeeks = Math.ceil(cells.length / 7);
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      let lastMonth = -1;
+      const monthSpans = [];
+      for (let w = 0; w < numWeeks; w += 1) {
+        const m = weeks[w];
+        if (m !== undefined && m !== lastMonth) {
+          monthSpans.push(monthNames[m]);
+          lastMonth = m;
+        } else {
+          monthSpans.push('');
+        }
+      }
+
+      const yrActiveDays = dailyList.filter((d) => d.key.startsWith(yearPrefix) && d.tokens > 0).length;
+
+      document.getElementById('usageCurrencyLabel').textContent = maxTok > 0
+        ? `${yr} · Peak ${fmtTok(maxTok)} / day`
+        : `${yr} · No usage yet`;
+
+      const levelFor = makeLevelFn(cells.filter((c) => !c.isFuture && !c.isPad).map((c) => c.entry?.tokens || 0));
+      const colTemplate = `repeat(${numWeeks}, var(--hm-sz, 11px))`;
+      const prevScrollLeft = document.getElementById('hmScrollBox')?.scrollLeft;
+      const keepPos = typeof prevScrollLeft === 'number' && state.selectedUsageKey;
+      const yearsHtml = `<div class="hm-years">${years.map((y) =>
+        `<button type="button" class="hm-year-btn${y === yr ? ' active' : ''}" data-year="${y}">${y}</button>`
+      ).join('')}</div>`;
+      const wdaysHtml = `<div class="hm-wdays" aria-hidden="true"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>`;
+      chartEl.innerHTML = `
+        <div class="hm-box" id="hmBox">
+          ${yearsHtml}
+          <div class="hm-body">
+            ${wdaysHtml}
+            <div class="hm-scroll" id="hmScrollBox">
+              <div class="hm-wrap">
+                <div class="hm-months" style="grid-template-columns:${colTemplate};">${monthSpans.map((m) => `<span>${m}</span>`).join('')}</div>
+                <div class="hm-grid" style="grid-template-columns:${colTemplate};">${cells.map((c) => {
+                  if (c.isPad) return `<span class="hm-cell pad"></span>`;
+                  if (c.isFuture) return `<span class="hm-cell future"></span>`;
+                  const tok = c.entry?.tokens || 0;
+                  const lv = levelFor(tok);
+                  const isSel = state.selectedUsageKey === c.key;
+                  const tip = `${fmtPeriodLabel(c.key, 'daily')} · ${tok > 0 ? `${fmtTok(tok)} tokens` : 'No usage'}`;
+                  return `<button type="button" class="hm-cell${lv ? ` lv-${lv}` : ''}${isSel ? ' selected' : ''}" data-hkey="${esc(c.key)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}"></button>`;
+                }).join('')}</div>
+              </div>
+            </div>
+          </div>
+          <div class="hm-foot">
+            <span class="hm-sync"><svg class="hm-sync-arch" viewBox="0 0 180 180" fill="none" aria-hidden="true"><path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="currentColor"/></svg>${yrActiveDays} active days in ${yr}</span>
+            <span class="hm-legend-scale">Less <i></i><i class="lv-1"></i><i class="lv-2"></i><i class="lv-3"></i><i class="lv-4"></i> More</span>
+          </div>
+        </div>`;
+
+      const hmBox = document.getElementById('hmBox');
+      const scroller = document.getElementById('hmScrollBox');
+      const applyHmSize = () => {
+        if (!hmBox || !scroller) return;
+        const avail = scroller.clientWidth;
+        if (!avail) return;
+        const gap = numWeeks <= 30 && avail >= numWeeks * 14 ? 4 : 3;
+        const sz = Math.max(11, Math.min(18, Math.floor((avail - (numWeeks - 1) * gap) / numWeeks)));
+        hmBox.style.setProperty('--hm-sz', `${sz}px`);
+        hmBox.style.setProperty('--hm-gap', `${gap}px`);
+      };
+      applyHmSize();
+      if (state.hmResizeObserver) {
+        state.hmResizeObserver.disconnect();
+        state.hmResizeObserver = null;
+      }
+      if (typeof ResizeObserver !== 'undefined' && scroller) {
+        const ro = new ResizeObserver(() => applyHmSize());
+        ro.observe(scroller);
+        state.hmResizeObserver = ro;
+      }
+      if (scroller) {
+        scroller.scrollLeft = keepPos ? prevScrollLeft : scroller.scrollWidth;
+      }
+
+      axisEl.innerHTML = '';
+      const selEntry = state.selectedUsageKey ? dayMap.get(state.selectedUsageKey) || { key: state.selectedUsageKey, tokens: 0, inputTokens: 0, cacheReadTokens: 0, outputTokens: 0, costUsd: 0, calls: 0 } : null;
+      renderDetail(selEntry, selEntry ? fmtPeriodLabel(selEntry.key, 'daily') : '');
+
+      chartEl.querySelectorAll('[data-hkey]').forEach((btn) => {
+        btn.addEventListener('click', () => selectKey(btn.dataset.hkey));
+      });
+      chartEl.querySelectorAll('[data-year]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedYear = Number(btn.dataset.year);
+          state.selectedUsageKey = null;
+          renderUsage();
+        });
+      });
+      bindHmTips();
+      return;
+    }
+
+    // Tile heatmap for Weekly (current month's weeks only) & Monthly
+    if (range === 'weekly') {
+      const dailyList = agg.dailyAll || agg.daily || [];
+      const curPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
+      const monthName = now.toLocaleDateString([], { month: 'short' });
+      const curMonthDays = dailyList.filter((d) => d.key.startsWith(curPrefix));
+      const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+
+      // Split current month into Monday–Sunday calendar weeks (Wk 1, Wk 2, ...)
+      const wkBuckets = [];
+      let dNum = 1;
+      while (dNum <= daysInMonth) {
+        const startDay = dNum;
+        const startDt = new Date(now.getFullYear(), now.getMonth(), startDay);
+        const dow = (startDt.getDay() + 6) % 7; // 0=Mon..6=Sun
+        const endDay = Math.min(daysInMonth, startDay + (6 - dow));
+        const key = `${curPrefix}${String(startDay).padStart(2, '0')}`;
+        const label = `Week ${wkBuckets.length + 1}`;
+        const span = startDay === endDay ? `${monthName} ${startDay}` : `${monthName} ${startDay}–${endDay}`;
+        const bucket = { key, label, span, tokens: 0, inputTokens: 0, cacheReadTokens: 0, outputTokens: 0, costUsd: 0, calls: 0 };
+        for (const day of curMonthDays) {
+          const dayOfMonth = Number(day.key.slice(8, 10));
+          if (dayOfMonth >= startDay && dayOfMonth <= endDay) {
+            bucket.tokens += day.tokens || 0;
+            bucket.inputTokens += day.inputTokens || 0;
+            bucket.cacheReadTokens += day.cacheReadTokens || 0;
+            bucket.outputTokens += day.outputTokens || 0;
+            bucket.costUsd += day.costUsd || 0;
+            bucket.calls += day.calls || 0;
+          }
+        }
+        wkBuckets.push(bucket);
+        dNum = endDay + 1;
+      }
+
+      const maxTok = Math.max(1, ...wkBuckets.map((b) => b.tokens));
+      const levelFor = makeLevelFn(wkBuckets.map((b) => b.tokens));
+      document.getElementById('usageCurrencyLabel').textContent = `${monthName} ${now.getFullYear()} · Peak ${fmtTok(maxTok)}`;
+      chartEl.innerHTML = `<div class="hm-tiles" style="grid-template-columns:repeat(${wkBuckets.length}, 1fr);">${wkBuckets.map((b) => {
+        const lv = levelFor(b.tokens);
+        const isSel = state.selectedUsageKey === b.key;
+        const tip = `${b.label} (${b.span}) · ${b.tokens > 0 ? `${fmtTok(b.tokens)} tokens` : 'No usage'}`;
+        return `<button type="button" class="hm-tile${lv ? ` lv-${lv}` : ''}${isSel ? ' selected' : ''}" data-hkey="${esc(b.key)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+          <span class="hm-tile-lbl">${esc(b.label)}</span>
+          <span class="hm-tile-val">${b.tokens > 0 ? fmtTok(b.tokens) : '—'}</span>
+        </button>`;
+      }).join('')}</div>`;
+      axisEl.innerHTML = legendHtml(`${wkBuckets.length} weeks in ${monthName}`);
+      const selItem = state.selectedUsageKey ? wkBuckets.find((b) => b.key === state.selectedUsageKey) : null;
+      renderDetail(selItem, selItem ? `${selItem.label} · ${selItem.span}` : '');
+      chartEl.querySelectorAll('[data-hkey]').forEach((btn) => {
+        btn.addEventListener('click', () => selectKey(btn.dataset.hkey));
+      });
+      bindHmTips();
+      return;
+    }
+
+    // Tile heatmap for Monthly
+    if (!series.length) {
+      chartEl.innerHTML = `<div class="empty">No usage data yet.</div>`;
+      axisEl.innerHTML = '';
+      detailEl.innerHTML = '';
+      return;
+    }
+    const maxTok = Math.max(1, ...series.map((d) => d.tokens));
+    const levelFor = makeLevelFn(series.map((d) => d.tokens));
+    document.getElementById('usageCurrencyLabel').textContent = `Peak ${fmtTok(maxTok)}`;
+    chartEl.innerHTML = `<div class="hm-tiles${range === 'monthly' ? ' cols-6' : ''}">${series.map((d) => {
+      const lv = levelFor(d.tokens);
+      const isSel = state.selectedUsageKey === d.key;
+      const lbl = range === 'monthly'
+        ? new Date(`${d.key}-01T00:00:00`).toLocaleDateString([], { month: 'long' })
+        : fmtPeriodLabel(d.key, 'weekly').replace(/^Wk of\s+/, '');
+      const tip = `${fmtPeriodLabel(d.key, range)} · ${fmtTok(d.tokens)} tokens`;
+      return `<button type="button" class="hm-tile${lv ? ` lv-${lv}` : ''}${isSel ? ' selected' : ''}" data-hkey="${esc(d.key)}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
+        <span class="hm-tile-lbl">${esc(lbl)}</span>
+        <span class="hm-tile-val">${fmtTok(d.tokens)}</span>
+      </button>`;
+    }).join('')}</div>`;
+    axisEl.innerHTML = legendHtml(`${series.length} ${range === 'monthly' ? 'months' : 'weeks'}`);
+    const selItem = state.selectedUsageKey ? series.find((d) => d.key === state.selectedUsageKey) : null;
+    renderDetail(selItem, selItem ? fmtPeriodLabel(selItem.key, range) : '');
+    chartEl.querySelectorAll('[data-hkey]').forEach((btn) => {
+      btn.addEventListener('click', () => selectKey(btn.dataset.hkey));
+    });
+    bindHmTips();
+  }
+
+  function renderChats() {
+    const list = [...(state.data?.conversations || [])]
+      .filter((c) => !c.isSubagent)
+      .sort((a, b) => b.lastModifiedMs - a.lastModifiedMs);
+
+    document.getElementById('chatsCountLabel').textContent = `Conversations (${list.length})`;
+    const el = document.getElementById('chatsList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty">No conversations found.</div>`;
+      return;
+    }
+
+    const visible = state.showAllChats ? list : list.slice(0, 5);
+    const remaining = Math.max(0, list.length - visible.length);
+    const moreBtnHtml = list.length > 5
+      ? `<button type="button" id="toggleChatsBtn" class="mini-btn" style="width:100%;padding:7px 10px;margin-top:2px;font-weight:500;">${state.showAllChats ? 'Show Less' : `Load More (${remaining})`}</button>`
+      : '';
+
+    el.innerHTML = visible.map((c) => {
+      const open = state.openChatId === c.id;
+      const stepsHtml = open
+        ? `<div class="chat-steps">${(c.steps || []).map((s) => `
+            <div class="step-line" title="In ${fmtTok(s.inputTokens)} · Cache ${fmtTok(s.cacheReadTokens)} · Out ${fmtTok(s.outputTokens)}">
+              <span class="idx">#${s.index}</span>
+              <span class="s-model">${esc(s.model)}</span>
+              <span class="s-tok">${fmtTok(s.totalTokens ?? (s.inputTokens + s.cacheReadTokens + s.outputTokens))}</span>
+              <span>${s.tps != null ? `${s.tps.toFixed(0)}t/s` : '—'}</span>
+              <span>${fmtMoney(s.costUsd)}</span>
+            </div>`).join('')}</div>`
+        : '';
+      return `
+        <div class="chat-item${open ? ' expanded' : ''}">
+          <button class="chat-btn" data-cid="${esc(c.id)}">
+            <div class="chat-top">
+              <div class="chat-title-wrap">
+                <span class="chat-title">${c.isRunning ? '● ' : ''}${esc(c.title)}</span>
+                ${c.isSubagent ? '<span class="tag">Sub</span>' : ''}
+              </div>
+              <div class="chat-right">
+                <div class="chat-cost">${fmtMoney(c.costUsd)}</div>
+                <div class="chat-tok-big">${fmtTok(c.totalTokens)} tok</div>
+              </div>
+            </div>
+            <div class="chat-meta">
+              <span>${esc(c.activeModel)}</span>
+              <span>In ${fmtTok(c.inputTokens)} · Ca ${fmtTok(c.cacheReadTokens)} · Out ${fmtTok(c.outputTokens)}</span>
+              <span>${c.cacheHitPct.toFixed(0)}% hit</span>
+              <span>${c.avgTps != null ? `${c.avgTps.toFixed(1)} t/s` : '—'}</span>
+              <span>${c.callCount} calls</span>
+            </div>
+          </button>
+          ${stepsHtml}
+        </div>`;
+    }).join('') + moreBtnHtml;
+
+    el.querySelectorAll('[data-cid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.openChatId = state.openChatId === btn.dataset.cid ? null : btn.dataset.cid;
+        renderChats();
+      });
+    });
+    const moreBtn = document.getElementById('toggleChatsBtn');
+    if (moreBtn) {
+      moreBtn.addEventListener('click', () => {
+        state.showAllChats = !state.showAllChats;
+        renderChats();
+      });
+    }
+  }
+
+  function updateStatusPill() {
+    const d = state.data;
+    const pill = document.getElementById('statusPill');
+    const dot = document.getElementById('statusDot');
+    const sync = document.getElementById('syncText');
+    if (state.isUpdating) {
+      pill.className = 'status-pill updating';
+      dot.className = 'status-dot updating';
+      sync.textContent = 'Updating…';
+      return;
+    }
+    if (d?.ok) {
+      const running = Boolean(d.activeChat?.isRunning);
+      pill.className = `status-pill${running ? ' live' : ''}`;
+      dot.className = `status-dot${running ? ' running' : ''}`;
+      sync.textContent = running ? 'Live' : 'Updated';
+    } else {
+      pill.className = 'status-pill';
+      dot.className = 'status-dot offline';
+      sync.textContent = 'Offline';
+    }
+  }
+
+  function modelLogoSvg(name) {
+    const m = String(name || '').toLowerCase();
+    if (/claude|anthropic|opus|sonnet|haiku/.test(m)) {
+      return '<svg viewBox="0 0 24 24" fill="#D97757"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg>';
+    }
+    if (/gpt|openai|\bo1\b|\bo3\b|\bo4\b/.test(m)) {
+      return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></svg>';
+    }
+    if (/gemini|helium|hydrogen|neon|carbon|argon|flash|orchestrator/.test(m)) {
+      return '<svg viewBox="0 0 24 24"><defs>' +
+        '<clipPath id="gmClip"><path d="M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"/></clipPath>' +
+        '<radialGradient id="gmR" cx="10.5" cy="1.8" r="10.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EA4335"/><stop offset="0.6" stop-color="#EA4335" stop-opacity="0.72"/><stop offset="1" stop-color="#EA4335" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="gmY" cx="2.5" cy="12" r="10" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FBBC04"/><stop offset="0.58" stop-color="#FBBC04" stop-opacity="0.78"/><stop offset="1" stop-color="#FBBC04" stop-opacity="0"/></radialGradient>' +
+        '<radialGradient id="gmG" cx="10.5" cy="22.2" r="10.5" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34A853"/><stop offset="0.58" stop-color="#34A853" stop-opacity="0.75"/><stop offset="1" stop-color="#34A853" stop-opacity="0"/></radialGradient>' +
+        '</defs><g clip-path="url(#gmClip)">' +
+        '<rect width="24" height="24" fill="#4285F4"/>' +
+        '<rect width="24" height="24" fill="url(#gmR)"/>' +
+        '<rect width="24" height="24" fill="url(#gmG)"/>' +
+        '<rect width="24" height="24" fill="url(#gmY)"/>' +
+        '</g></svg>';
+    }
+    return '<svg viewBox="0 0 16 16" fill="var(--text-3)"><circle cx="8" cy="8" r="3.5" opacity="0.6"/></svg>';
+  }
+
+  function renderAll() {
+    const d = state.data;
+    updateStatusPill();
+
+    const activeName = d?.selectedModel || d?.activeChat?.activeModel || '';
+    document.getElementById('activeModelName').textContent = activeName || 'No active model';
+    const iconEl = document.getElementById('activeModelIcon');
+    if (iconEl) iconEl.innerHTML = modelLogoSvg(activeName);
+    const planTag = document.getElementById('planTag');
+    if (d?.planName) {
+      planTag.textContent = d.planName;
+      planTag.style.display = 'inline-flex';
+    } else {
+      planTag.style.display = 'none';
+    }
+
+    const ovTag = document.getElementById('overlayStatusTag');
+    const ovBanner = document.getElementById('overlayBanner');
+    const ovRow = document.getElementById('relaunchSettingsRow');
+    const wantsOverlay = state.prefs.showTitlebar || state.prefs.showComposer;
+    const hasPort = Boolean(d?.overlayStatus?.debugPortActive);
+    if (ovBanner) ovBanner.classList.toggle('hidden', !wantsOverlay || hasPort || !d);
+    if (ovRow) ovRow.classList.toggle('hidden', hasPort);
+    if (ovTag) {
+      if (d?.overlayStatus?.connected) {
+        ovTag.textContent = 'Overlay Active';
+        ovTag.className = 'tag ok';
+        ovTag.disabled = true;
+        ovTag.title = 'Overlay is attached to this window';
+      } else if (hasPort) {
+        ovTag.textContent = 'Connecting…';
+        ovTag.className = 'tag warn';
+        ovTag.disabled = true;
+        ovTag.title = 'Connecting to Antigravity debug port';
+      } else {
+        ovTag.textContent = 'Needs Relaunch';
+        ovTag.className = 'tag warn';
+        ovTag.disabled = false;
+        ovTag.title = 'Click to relaunch Antigravity with overlay enabled';
+      }
+    }
+
+    renderQuota();
+    renderContext();
+    renderCache();
+    renderKpis();
+    renderUsage();
+    renderChats();
+  }
+
+  let loading = false;
+  async function refresh(manual = false) {
+    if (loading) return;
+    loading = true;
+    const btn = document.getElementById('refreshBtn');
+    const startedAt = Date.now();
+    if (manual || !state.data) {
+      state.isUpdating = true;
+      updateStatusPill();
+    }
+    if (manual) btn.classList.add('spinning');
+    try {
+      if (manual) {
+        await apiPost('/api/reset-cache').catch(() => {});
+      }
+      const res = await fetch('/api/stats', { cache: 'no-store' });
+      const data = await res.json();
+      state.data = data;
+      if (data?.prefs && !state.prefsHydrated) {
+        state.prefsHydrated = true;
+        state.prefs = { ...state.prefs, ...data.prefs };
+        saveLocalPrefs();
+        syncControlStates();
+        restartPoller();
+      }
+      if (manual) {
+        const wait = Math.max(0, 350 - (Date.now() - startedAt));
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+      }
+      state.isUpdating = false;
+      renderAll();
+    } catch (err) {
+      state.isUpdating = false;
+      state.data = { ok: false, error: err?.message || 'Fetch error' };
+      renderAll();
+    } finally {
+      loading = false;
+      if (manual) setTimeout(() => btn.classList.remove('spinning'), 250);
+    }
+  }
+
+  function restartPoller() {
+    clearInterval(state.pollTimer);
+    state.pollTimer = setInterval(() => refresh(false), Math.max(2000, Number(state.prefs.refreshMs) || 3000));
+  }
+
+  // Event bindings
+  document.querySelectorAll('[data-theme-btn]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ theme: b.dataset.themeBtn }))
+  );
+  document.querySelectorAll('[data-qstyle]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ qStyle: b.dataset.qstyle }))
+  );
+  document.querySelectorAll('[data-tbstyle]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ titlebarStyle: b.dataset.tbstyle }))
+  );
+  document.querySelectorAll('[data-cpstyle]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ composerStyle: b.dataset.cpstyle }))
+  );
+  document.querySelectorAll('[data-pm-target]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const key = b.dataset.pmTarget;
+      pushPrefs({ [key]: state.prefs[key] === false });
+    })
+  );
+  document.querySelectorAll('[data-cur]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ currency: b.dataset.cur }))
+  );
+  document.querySelectorAll('[data-refresh]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ refreshMs: Number(b.dataset.refresh) }))
+  );
+  document.querySelectorAll('[data-pref-toggle]').forEach((b) =>
+    b.addEventListener('click', () => pushPrefs({ [b.dataset.prefToggle]: !state.prefs[b.dataset.prefToggle] }))
+  );
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => applyTab(b.dataset.tab)));
+  document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => applyRange(b.dataset.range)));
+  document.getElementById('refreshBtn').addEventListener('click', () => refresh(true));
+
+  document.getElementById('inrRateInput').addEventListener('change', (e) => {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && v >= 1 && v <= 500) pushPrefs({ inrRate: Number(v.toFixed(2)) });
+  });
+  document.getElementById('fetchFxBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.textContent = '…';
+    try {
+      const r = await apiPost('/api/fx');
+      const j = await r.json();
+      if (j.ok && j.inrRate) {
+        state.prefs.inrRate = j.inrRate;
+        saveLocalPrefs();
+        syncControlStates();
+        renderAll();
+        btn.textContent = 'OK';
+      } else {
+        btn.textContent = 'Err';
+      }
+    } catch {
+      btn.textContent = 'Err';
+    }
+    setTimeout(() => { btn.textContent = 'Live'; }, 1200);
+  });
+
+  async function triggerRelaunch(e) {
+    const btn = e.currentTarget;
+    btn.textContent = 'Relaunching…';
+    btn.disabled = true;
+    try {
+      const r = await apiPost('/api/relaunch-debug');
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) {
+        btn.textContent = `Err ${r.status}`;
+        btn.title = j.error || '';
+        btn.disabled = false;
+      }
+    } catch (err) {
+      btn.textContent = 'Net Err';
+      btn.title = err?.message || '';
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('relaunchBtn').addEventListener('click', triggerRelaunch);
+  document.getElementById('relaunchBtn2').addEventListener('click', triggerRelaunch);
+  document.getElementById('overlayStatusTag').addEventListener('click', (e) => {
+    if (!e.currentTarget.disabled) triggerRelaunch(e);
+  });
+
+  syncControlStates();
+  applyTab(state.tab);
+  applyRange(state.range);
+  refresh(false);
+  restartPoller();
+})();
+</script>
+</body>
+</html>

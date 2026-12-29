@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+history-cache.json
+quota-history.json
+prefs.json
+relaunch.log
