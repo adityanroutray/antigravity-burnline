@@ -2,8 +2,8 @@
   <img src="assets/logo.svg" width="64" height="64" alt="Antigravity Burnline logo" />
   <h1>Antigravity Burnline</h1>
   <p>A tiny local plugin for Google Antigravity that tells you if your 5-hour and weekly quota will last until reset.</p>
-  <p><strong>v1.0.1 &middot; 0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
-  <p><a href="https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.1">Download v1.0.1 ZIP</a></p>
+  <p><strong>v1.0.2 &middot; 0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
+  <p><a href="https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.2">Download v1.0.2 ZIP</a></p>
 </div>
 
 <p align="center">
@@ -79,7 +79,7 @@ Then click the **three dots (`...`) -> Plugins -> Burnline** to open it.
 
 ### Manual install
 
-Tested on **macOS** and **Windows**. Download the [v1.0.1 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.1) and unzip it into:
+Tested on **macOS** and **Windows**. Download the [v1.0.2 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.2) and unzip it into:
 
 - **macOS:** `~/.gemini/config/plugins/`
 - **Windows:** `%USERPROFILE%\.gemini\config\plugins\` (no Admin or Developer Mode required)
