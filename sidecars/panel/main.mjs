@@ -10,7 +10,7 @@ import { createServer } from 'node:http';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CdpOverlay } from './cdp.mjs';
+import { CdpOverlay, getAntigravityUserDataDir } from './cdp.mjs';
 import { MeterCollector } from './collector.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -135,6 +135,85 @@ async function syncHostContextFromCdp() {
   }
 }
 
+function isRelaunchSupported() {
+  return process.platform === 'darwin' || process.platform === 'win32';
+}
+
+function getOverlayStatus() {
+  return {
+    connected: overlayConnected,
+    debugPortActive: overlay.readPort() > 0,
+    platform: process.platform,
+    relaunchSupported: isRelaunchSupported(),
+  };
+}
+
+export function buildCleanWinEnv(sourceEnv = process.env) {
+  const cleanEnv = {};
+  for (const [k, v] of Object.entries(sourceEnv)) {
+    if (v === undefined) continue;
+    if (/^(ELECTRON_RUN_AS_NODE|NODE_.*|ANTIGRAVITY_.*)$/i.test(k)) continue;
+    cleanEnv[k] = v;
+  }
+  return cleanEnv;
+}
+
+export function buildWindowsRelaunchScript() {
+  return [
+    "$ErrorActionPreference = 'SilentlyContinue'",
+    "$ProgressPreference = 'SilentlyContinue'",
+    '$log = $env:AG_RELAUNCH_LOG',
+    '$lock = $env:AG_RELAUNCH_LOCK',
+    '$fallbackExe = $env:AG_RELAUNCH_FALLBACK_EXE',
+    "$localAppsExe = if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'Programs\\antigravity\\Antigravity.exe' } else { '' }",
+    "$pfExe = if ($env:ProgramFiles) { Join-Path $env:ProgramFiles 'Antigravity\\Antigravity.exe' } else { '' }",
+    "$pf86Exe = if (${env:ProgramFiles(x86)}) { Join-Path ${env:ProgramFiles(x86)} 'Antigravity\\Antigravity.exe' } else { '' }",
+    'Set-Content -LiteralPath $log -Value "[$(Get-Date -Format o)] Starting relaunch with --remote-debugging-port=0"',
+    'Start-Sleep -Milliseconds 500',
+    "$procs = @(Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue)",
+    '$exe = $procs | Where-Object { $_.Path } | Select-Object -ExpandProperty Path -First 1',
+    'if (-not $exe) {',
+    '  foreach ($c in @($fallbackExe, $localAppsExe, $pfExe, $pf86Exe)) {',
+    '    if ($c -and (Test-Path -LiteralPath $c)) { $exe = $c; break }',
+    '  }',
+    '}',
+    'Add-Content -LiteralPath $log -Value "EXE=$exe PIDS=$(($procs | ForEach-Object { $_.Id }) -join \',\')"',
+    'if (-not $exe) {',
+    '  Add-Content -LiteralPath $log -Value "ERROR: Could not locate Antigravity.exe"',
+    '  exit 1',
+    '}',
+    'foreach ($p in $procs) {',
+    '  if ($p.MainWindowHandle -ne 0) { try { $null = $p.CloseMainWindow() } catch {} }',
+    '}',
+    'for ($i = 0; $i -lt 15; $i++) {',
+    "  $alive = @(Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue)",
+    '  if ($alive.Count -eq 0) { break }',
+    '  Start-Sleep -Milliseconds 300',
+    '}',
+    "$still = @(Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue)",
+    'if ($still.Count -gt 0) {',
+    '  Add-Content -LiteralPath $log -Value "Force stopping remaining PIDS=$(($still | ForEach-Object { $_.Id }) -join \',\')"',
+    '  $still | Stop-Process -Force -ErrorAction SilentlyContinue',
+    '  Start-Sleep -Milliseconds 400',
+    '}',
+    'for ($i = 0; $i -lt 12; $i++) {',
+    '  if (-not $lock -or -not (Test-Path -LiteralPath $lock)) { break }',
+    '  Start-Sleep -Milliseconds 250',
+    '}',
+    'Start-Sleep -Milliseconds 400',
+    'Remove-Item Env:AG_RELAUNCH_LOG, Env:AG_RELAUNCH_LOCK, Env:AG_RELAUNCH_FALLBACK_EXE -ErrorAction SilentlyContinue',
+    "$pNew = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -ArgumentList '--remote-debugging-port=0' -PassThru",
+    'Add-Content -LiteralPath $log -Value "[$(Get-Date -Format o)] Launched PID=$($pNew.Id)"',
+    'Start-Sleep -Seconds 2',
+    "$running = @(Get-Process -Name 'Antigravity' -ErrorAction SilentlyContinue)",
+    'Add-Content -LiteralPath $log -Value "AFTER_2S_PIDS=$(($running | ForEach-Object { $_.Id }) -join \',\')"',
+    'if ($running.Count -eq 0) {',
+    "  $pRetry = Start-Process -FilePath $exe -WorkingDirectory (Split-Path -Parent $exe) -ArgumentList '--remote-debugging-port=0' -PassThru",
+    '  Add-Content -LiteralPath $log -Value "[$(Get-Date -Format o)] Retry launched PID=$($pRetry.Id)"',
+    '}',
+  ].join('\r\n');
+}
+
 async function getStatsPayload() {
   await syncHostContextFromCdp();
   try {
@@ -142,10 +221,7 @@ async function getStatsPayload() {
     return {
       ...snap,
       prefs,
-      overlayStatus: {
-        connected: overlayConnected,
-        debugPortActive: overlay.readPort() > 0,
-      },
+      overlayStatus: getOverlayStatus(),
     };
   } catch (err) {
     return {
@@ -153,10 +229,7 @@ async function getStatsPayload() {
       error: err?.message || 'Unable to reach Antigravity language server',
       updatedAt: Date.now(),
       prefs,
-      overlayStatus: {
-        connected: overlayConnected,
-        debugPortActive: overlay.readPort() > 0,
-      },
+      overlayStatus: getOverlayStatus(),
       quotaPools: [],
       activeChat: null,
       aggregates: {
@@ -196,9 +269,12 @@ async function fetchLiveInrRate() {
 }
 
 function relaunchWithDebugPort() {
+  const logFile = join(DATA_DIR, 'relaunch.log');
   if (process.platform === 'darwin') {
-    const logFile = join(DATA_DIR, 'relaunch.log');
-    const lockFile = join(homedir(), 'Library', 'Application Support', 'Antigravity', 'SingletonLock');
+    const lockFile = join(getAntigravityUserDataDir(), 'SingletonLock');
+    const sysApp = '/Applications/Antigravity.app';
+    const userApp = join(homedir(), 'Applications', 'Antigravity.app');
+    const appPath = existsSync(sysApp) ? sysApp : (existsSync(userApp) ? userApp : sysApp);
     mkdirSync(DATA_DIR, { recursive: true });
     // Critical: strip ELECTRON_RUN_AS_NODE, NODE_*, and ANTIGRAVITY_* so Electron
     // opens as a normal GUI app instead of exiting immediately as a Node script.
@@ -212,32 +288,77 @@ function relaunchWithDebugPort() {
     };
     const script = [
       `echo "[$(date)] Starting relaunch with --remote-debugging-port=0" > "${logFile}"`,
+      `echo "APP=${appPath}" >> "${logFile}"`,
       'sleep 0.5',
-      'MAIN_PID="$(ps -axo pid,args | awk \'/\\/Applications\\/Antigravity\\.app\\/Contents\\/MacOS\\/Antigravity( |$)/ && !/awk/ {print $1; exit}\')"',
+      'MAIN_PID="$(ps -axo pid,args | awk \'/Antigravity\\.app\\/Contents\\/MacOS\\/Antigravity( |$)/ && !/awk/ {print $1; exit}\')"',
       `echo "MAIN_PID=$MAIN_PID" >> "${logFile}"`,
       `if [ -n "$MAIN_PID" ]; then kill -TERM "$MAIN_PID" 2>>"${logFile}" || true; fi`,
       'if [ -n "$MAIN_PID" ]; then for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do kill -0 "$MAIN_PID" 2>/dev/null || break; sleep 0.3; done; fi',
       'if [ -n "$MAIN_PID" ] && kill -0 "$MAIN_PID" 2>/dev/null; then kill -KILL "$MAIN_PID" 2>/dev/null || true; sleep 0.4; fi',
       `for i in 1 2 3 4 5 6 7 8 9 10; do [ ! -e "${lockFile}" ] && break; sleep 0.25; done`,
       'sleep 0.4',
-      `/usr/bin/open -n -a "/Applications/Antigravity.app" --args --remote-debugging-port=0 >> "${logFile}" 2>&1`,
+      `/usr/bin/open -n -a "${appPath}" --args --remote-debugging-port=0 >> "${logFile}" 2>&1`,
       `echo "[$(date)] open exit=$?" >> "${logFile}"`,
       'sleep 2',
-      'NEW_PID="$(ps -axo pid,args | awk \'/\\/Applications\\/Antigravity\\.app\\/Contents\\/MacOS\\/Antigravity( |$)/ && !/awk/ {print $1; exit}\')"',
+      'NEW_PID="$(ps -axo pid,args | awk \'/Antigravity\\.app\\/Contents\\/MacOS\\/Antigravity( |$)/ && !/awk/ {print $1; exit}\')"',
       `echo "[$(date)] NEW_PID=$NEW_PID" >> "${logFile}"`,
-      `if [ -z "$NEW_PID" ]; then /usr/bin/open -a "/Applications/Antigravity.app" --args --remote-debugging-port=0 >> "${logFile}" 2>&1; echo "[$(date)] retry exit=$?" >> "${logFile}"; fi`,
+      `if [ -z "$NEW_PID" ]; then /usr/bin/open -a "${appPath}" --args --remote-debugging-port=0 >> "${logFile}" 2>&1; echo "[$(date)] retry exit=$?" >> "${logFile}"; fi`,
     ].join('\n');
     const child = spawn('/bin/sh', ['-c', script], {
       detached: true,
       stdio: 'ignore',
       env: cleanEnv,
     });
+    child.on('error', () => {});
+    child.unref();
+    return { ok: true, logFile };
+  }
+  if (process.platform === 'win32') {
+    const lockFile = join(getAntigravityUserDataDir(), 'lockfile');
+    const scriptPath = join(DATA_DIR, 'relaunch.ps1');
+    const psExe = join(
+      process.env.SystemRoot || 'C:\\Windows',
+      'System32',
+      'WindowsPowerShell',
+      'v1.0',
+      'powershell.exe'
+    );
+    const shellBin = existsSync(psExe) ? psExe : 'powershell.exe';
+    const cmdExe = process.env.ComSpec || join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'cmd.exe');
+    const fallbackExe = /antigravity\.exe$/i.test(process.execPath || '')
+      ? process.execPath
+      : join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity', 'Antigravity.exe');
+    mkdirSync(DATA_DIR, { recursive: true });
+    writeFileSync(scriptPath, buildWindowsRelaunchScript(), 'utf8');
+    const cleanEnv = buildCleanWinEnv(process.env);
+    cleanEnv.AG_RELAUNCH_LOG = logFile;
+    cleanEnv.AG_RELAUNCH_LOCK = lockFile;
+    cleanEnv.AG_RELAUNCH_FALLBACK_EXE = fallbackExe;
+    // Spawning powershell.exe directly with detached: true exits 0 silently on PS 5.1;
+    // routing through detached cmd.exe `start "" /b` survives immediate parent exit.
+    const child = spawn(
+      cmdExe,
+      [
+        '/d', '/c', 'start', '""', '/b',
+        shellBin,
+        '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
+        '-WindowStyle', 'Hidden', '-File', scriptPath,
+      ],
+      {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+        env: cleanEnv,
+      }
+    );
+    child.on('error', () => {});
     child.unref();
     return { ok: true, logFile };
   }
   return {
     ok: false,
-    error: 'Automatic relaunch is currently supported on macOS only.',
+    unsupported: true,
+    error: 'Automatic relaunch is currently supported on macOS and Windows only.',
   };
 }
 
@@ -294,8 +415,9 @@ if (isPreview) {
       return;
     }
     if (url.pathname === '/api/relaunch-debug' && req.method === 'POST') {
-      res.writeHead(200, { 'Content-Type': 'application/json', ...NO_STORE });
-      res.end(JSON.stringify(relaunchWithDebugPort()));
+      const out = relaunchWithDebugPort();
+      res.writeHead(out.unsupported ? 501 : 200, { 'Content-Type': 'application/json', ...NO_STORE });
+      res.end(JSON.stringify(out));
       return;
     }
     if (url.pathname === '/' || url.pathname === '/index.html') {

@@ -803,7 +803,7 @@
     <div id="overlayBanner" class="card hidden" style="padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:color-mix(in srgb, var(--amber) 40%, transparent);">
       <div style="min-width:0;">
         <div style="font-size:11.5px;font-weight:600;">Titlebar &amp; Chat Bar Off</div>
-        <div style="font-size:10px;color:var(--text-2);">Relaunch once to attach overlays to this window.</div>
+        <div id="overlayBannerDesc" style="font-size:10px;color:var(--text-2);">Relaunch once to attach overlays to this window.</div>
       </div>
       <button id="relaunchBtn" class="mini-btn" style="flex-shrink:0;font-weight:600;">Enable Overlay</button>
     </div>
@@ -939,7 +939,7 @@
           <button class="switch" data-pref-toggle="showCtxChips" aria-label="Toggle context chips"></button>
         </div>
         <div class="set-row" id="relaunchSettingsRow">
-          <div class="set-label"><span class="set-title">Attach Overlays</span><span class="set-desc">Relaunches Antigravity with debug port</span></div>
+          <div class="set-label"><span class="set-title">Attach Overlays</span><span id="relaunchSettingsDesc" class="set-desc">Relaunches Antigravity with debug port</span></div>
           <button id="relaunchBtn2" class="mini-btn">Relaunch</button>
         </div>
       </div>
@@ -2118,9 +2118,26 @@
 
     const ovTag = document.getElementById('overlayStatusTag');
     const ovBanner = document.getElementById('overlayBanner');
+    const ovBannerDesc = document.getElementById('overlayBannerDesc');
     const ovRow = document.getElementById('relaunchSettingsRow');
+    const ovRowDesc = document.getElementById('relaunchSettingsDesc');
+    const ovBtn1 = document.getElementById('relaunchBtn');
+    const ovBtn2 = document.getElementById('relaunchBtn2');
     const wantsOverlay = state.prefs.showTitlebar || state.prefs.showComposer;
     const hasPort = Boolean(d?.overlayStatus?.debugPortActive);
+    const canRelaunch = d?.overlayStatus?.relaunchSupported !== false;
+    if (ovBtn1) ovBtn1.classList.toggle('hidden', !canRelaunch);
+    if (ovBtn2) ovBtn2.classList.toggle('hidden', !canRelaunch);
+    if (ovBannerDesc) {
+      ovBannerDesc.textContent = canRelaunch
+        ? 'Relaunch once to attach overlays to this window.'
+        : 'Launch Antigravity with --remote-debugging-port=0 to attach overlays.';
+    }
+    if (ovRowDesc) {
+      ovRowDesc.textContent = canRelaunch
+        ? 'Relaunches Antigravity with debug port'
+        : 'Start Antigravity with --remote-debugging-port=0';
+    }
     if (ovBanner) ovBanner.classList.toggle('hidden', !wantsOverlay || hasPort || !d);
     if (ovRow) ovRow.classList.toggle('hidden', hasPort);
     if (ovTag) {
@@ -2134,6 +2151,11 @@
         ovTag.className = 'tag warn';
         ovTag.disabled = true;
         ovTag.title = 'Connecting to Antigravity debug port';
+      } else if (!canRelaunch) {
+        ovTag.textContent = 'Manual Launch';
+        ovTag.className = 'tag warn';
+        ovTag.disabled = true;
+        ovTag.title = 'Launch Antigravity with --remote-debugging-port=0';
       } else {
         ovTag.textContent = 'Needs Relaunch';
         ovTag.className = 'tag warn';
@@ -2255,15 +2277,23 @@
 
   async function triggerRelaunch(e) {
     const btn = e.currentTarget;
+    const prevText = btn.textContent;
     btn.textContent = 'Relaunching…';
     btn.disabled = true;
     try {
       const r = await apiPost('/api/relaunch-debug');
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) {
-        btn.textContent = `Err ${r.status}`;
-        btn.title = j.error || '';
+        btn.textContent = j.unsupported ? 'Unsupported' : (j.error ? 'Failed' : `Err ${r.status}`);
+        btn.title = j.error || `HTTP ${r.status}`;
         btn.disabled = false;
+      } else {
+        setTimeout(() => {
+          if (btn.textContent === 'Relaunching…') {
+            btn.textContent = prevText;
+            btn.disabled = false;
+          }
+        }, 8000);
       }
     } catch (err) {
       btn.textContent = 'Net Err';

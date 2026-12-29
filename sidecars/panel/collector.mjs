@@ -575,7 +575,7 @@ export class MeterCollector {
       const buf = Buffer.allocUnsafe(readLen);
       fd = openSync(p, 'r');
       const bytesRead = readSync(fd, buf, 0, readLen, start);
-      const lines = buf.toString('utf8', 0, bytesRead).split('\n');
+      const lines = buf.toString('utf8', 0, bytesRead).split(/\r?\n/);
       if (start > 0) lines.shift();
 
       let lastCheckpoint = null;

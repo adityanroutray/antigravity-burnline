@@ -12,13 +12,17 @@ import { OVERLAY_SCRIPT } from './overlay.js';
 
 const OVERLAY_SIG = createHash('sha1').update(OVERLAY_SCRIPT).digest('hex').slice(0, 12);
 
-const DEVTOOLS_PORT_PATH = join(
-  homedir(),
-  'Library',
-  'Application Support',
-  'Antigravity',
-  'DevToolsActivePort'
-);
+export function getAntigravityUserDataDir() {
+  if (process.platform === 'darwin') {
+    return join(homedir(), 'Library', 'Application Support', 'Antigravity');
+  }
+  if (process.platform === 'win32') {
+    return join(process.env.APPDATA || join(homedir(), 'AppData', 'Roaming'), 'Antigravity');
+  }
+  return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'Antigravity');
+}
+
+export const DEVTOOLS_PORT_PATH = join(getAntigravityUserDataDir(), 'DevToolsActivePort');
 
 export class CdpOverlay {
   constructor() {

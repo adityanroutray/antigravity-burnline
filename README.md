@@ -2,8 +2,8 @@
   <img src="assets/logo.svg" width="64" height="64" alt="Antigravity Burnline logo" />
   <h1>Antigravity Burnline</h1>
   <p>A tiny local plugin for Google Antigravity that tells you if your 5-hour and weekly quota will last until reset.</p>
-  <p><strong>v1.0.0 &middot; 0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
-  <p><a href="https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0">Download v1.0.0 ZIP</a></p>
+  <p><strong>v1.0.1 &middot; 0 npm dependencies &middot; 0 MCP tools &middot; 0 prompt tokens</strong></p>
+  <p><a href="https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.1">Download v1.0.1 ZIP</a></p>
 </div>
 
 <p align="center">
@@ -63,11 +63,11 @@ The sidebar works right away with no flags or restarts. The Title Bar and Chat B
 | Right sidebar (`Burnline` tab) | Works immediately after install | No |
 | Title Bar and Chat Box strips | Click `Relaunch` under Settings to restart Antigravity with `--remote-debugging-port=0` | Yes (opt-in) |
 
-Overlays (both the `Relaunch` button and the `DevToolsActivePort` lookup) are macOS only for now.
+Both **macOS** and **Windows** auto-relaunch and overlay injection are tested and working (`~/Library/Application Support/Antigravity/DevToolsActivePort` on macOS, `%APPDATA%\Antigravity\DevToolsActivePort` on Windows).
 
 ## Install
 
-Requires **Node 22.5+** (uses built-in `node:sqlite`, no `npm install`).
+No extra downloads or `npm install` needed. Antigravity runs the plugin using its own built-in runtime (Node 24 with `node:sqlite` and `WebSocket`). Node 22.5+ is only needed if you run the unit tests yourself.
 
 ### Easiest way (let Antigravity install it)
 
@@ -79,18 +79,18 @@ Then click the **three dots (`...`) -> Plugins -> Burnline** to open it.
 
 ### Manual install
 
-Tested on **macOS**. You can also download the [v1.0.0 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0) and unzip it into `~/.gemini/config/plugins/`.
+Tested on **macOS** and **Windows**. Download the [v1.0.1 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.1) and unzip it into:
+
+- **macOS:** `~/.gemini/config/plugins/`
+- **Windows:** `%USERPROFILE%\.gemini\config\plugins\` (no Admin or Developer Mode required)
+
+Make sure the folder inside `plugins\` is named `antigravity-meter` (with `plugin.json` directly inside it).
+
+For developers cloning with Git on macOS:
 
 ```bash
 git clone https://github.com/adityanroutray/antigravity-burnline.git
 ln -s "$(pwd)/antigravity-burnline" ~/.gemini/config/plugins/antigravity-meter
-```
-
-On Windows (untested, PowerShell as Administrator or with Developer Mode enabled):
-
-```powershell
-git clone https://github.com/adityanroutray/antigravity-burnline.git
-New-Item -ItemType SymbolicLink -Path "$env:USERPROFILE\.gemini\config\plugins\antigravity-meter" -Target "$PWD\antigravity-burnline"
 ```
 
 Then click the **three dots (`...`) -> Plugins -> Burnline** to open it.
@@ -111,7 +111,6 @@ node --test sidecars/panel/burnline.test.mjs
 ## Roadmap
 
 - Standalone macOS app (no debug port needed, stays available alongside a normal Antigravity launch).
-- Windows support and testing (including overlay paths and relaunch).
 
 ## Questions and feature requests
 
