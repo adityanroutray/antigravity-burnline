@@ -63,7 +63,7 @@ The sidebar works right away with no flags or restarts. The Title Bar and Chat B
 | Right sidebar (`Burnline` tab) | Works immediately after install | No |
 | Title Bar and Chat Box strips | Click `Relaunch` under Settings to restart Antigravity with `--remote-debugging-port=0` | Yes (opt-in) |
 
-Automatic relaunch is currently macOS only. On Windows or Linux, you can pass `--remote-debugging-port=0` when launching Antigravity.
+Overlays (both the `Relaunch` button and the `DevToolsActivePort` lookup) are macOS only for now.
 
 ## Install
 
@@ -74,7 +74,9 @@ git clone https://github.com/adityanroutray/antigravity-burnline.git
 ln -s "$(pwd)/antigravity-burnline" ~/.gemini/config/plugins/antigravity-meter
 ```
 
-On Windows (PowerShell, run as Administrator or with Developer Mode enabled):
+Tested on **macOS**. You can also download the [v1.0.0 ZIP](https://github.com/adityanroutray/antigravity-burnline/releases/tag/v1.0.0) and unzip it into `~/.gemini/config/plugins/`.
+
+On Windows (untested, PowerShell as Administrator or with Developer Mode enabled):
 
 ```powershell
 git clone https://github.com/adityanroutray/antigravity-burnline.git
@@ -99,8 +101,7 @@ node --test sidecars/panel/burnline.test.mjs
 ## Roadmap
 
 - Standalone macOS app (no debug port needed, stays available alongside a normal Antigravity launch).
-- Cross-platform overlay launch testing on Windows and Linux.
-- Screenshots and pre-packaged release ZIPs.
+- Windows and Linux support and testing (including overlay paths and relaunch).
 
 ## Questions and feature requests
 
