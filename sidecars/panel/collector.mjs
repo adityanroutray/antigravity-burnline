@@ -17,6 +17,10 @@ const MIN_SPEED_DURATION_SEC = 0.5;
 const MIN_ESTIMATE_USED_PCT = 2;
 const MAX_HISTORY_CONVS = 250;
 const BACKFILL_BATCH = 10;
+const FETCH_RETRY_MS = 60_000;
+// 15 min so buckets line up with local midnight in every timezone (e.g. IST is UTC+5:30).
+const STEP_BUCKET_MS = 15 * 60_000;
+const CACHE_VERSION = 3;
 
 // Public per-1M-token API reference prices (USD) for rough cost estimation.
 const PRICING_RULES = [
@@ -161,6 +165,8 @@ function fmtDur(ms) {
 const SAMPLE_MAX_AGE_MS = 26 * 3600_000;
 const SAMPLE_MIN_STEP_MS = 5 * 60_000;
 const SAMPLE_RESET_JUMP_MS = 10 * 60_000;
+// 26h at one sample per 5 min is ~312, so thinning always brings the list back under this.
+const SAMPLE_MAX_COUNT = 400;
 const RATE_WINDOW_MS = 2 * 3600_000;
 const WK_DAY_WINDOW_MS = 24 * 3600_000;
 const RATE_MIN_SPAN_MS = 15 * 60_000;
@@ -182,7 +188,15 @@ export function recordQuotaSample(samples, nowMs, remPct, resetMs) {
   if (!prev || Math.abs(prev.rem - rem) >= 0.05 || nowMs - prev.t >= SAMPLE_MIN_STEP_MS) {
     list.push({ t: nowMs, rem, resetMs: rMs });
   }
-  if (list.length > 160) list = list.slice(-160);
+  // Thin to one sample per 5 min instead of dropping the oldest, so the 24h window stays covered.
+  if (list.length > SAMPLE_MAX_COUNT) {
+    let keptT = -Infinity;
+    list = list.filter((s, i) => {
+      if (i !== list.length - 1 && s.t - keptT < SAMPLE_MIN_STEP_MS) return false;
+      keptT = s.t;
+      return true;
+    });
+  }
   return list;
 }
 
@@ -613,7 +627,9 @@ export class MeterCollector {
   }
 
   resetCache() {
-    this.cache.clear();
+    // Mark every chat stale but keep its last known numbers until the re-fetch lands,
+    // so totals don't collapse to the first batch while history backfills.
+    for (const entry of this.cache.values()) entry.key = '';
     this.failedKeys.clear();
     this.cacheDirty = false;
     try {
@@ -623,9 +639,10 @@ export class MeterCollector {
 
   loadCache() {
     const raw = safeReadJson(this.cachePath, null);
-    if (!raw || raw.v !== 2 || !raw.entries) return;
-    for (const [id, entry] of Object.entries(raw.entries)) {
-      if (entry?.key && entry?.parsed) this.cache.set(id, entry);
+    if (raw?.v === CACHE_VERSION && raw.entries) {
+      for (const [id, entry] of Object.entries(raw.entries)) {
+        if (entry?.key && entry?.parsed) this.cache.set(id, entry);
+      }
     }
     const qRaw = safeReadJson(this.quotaHistoryPath, null);
     if (qRaw && typeof qRaw === 'object') {
@@ -647,7 +664,7 @@ export class MeterCollector {
     this.cacheDirty = false;
     const entries = {};
     for (const [id, entry] of this.cache.entries()) entries[id] = entry;
-    safeWriteJson(this.cachePath, { v: 2, savedAt: Date.now(), entries });
+    safeWriteJson(this.cachePath, { v: CACHE_VERSION, savedAt: Date.now(), entries });
   }
 
   async rpc(method, body = {}) {
@@ -1042,14 +1059,15 @@ export class MeterCollector {
   compactStepsForCache(steps) {
     const map = new Map();
     for (const s of steps) {
-      const hourMs = Math.floor(s.t / 3600_000) * 3600_000;
-      const b = map.get(hourMs) || { h: hourMs, in: 0, ca: 0, out: 0, c: 0, n: 0 };
+      const startMs = Math.floor(s.t / STEP_BUCKET_MS) * STEP_BUCKET_MS;
+      const mapKey = `${startMs}:${s.m}`;
+      const b = map.get(mapKey) || { h: startMs, m: s.m, in: 0, ca: 0, out: 0, c: 0, n: 0 };
       b.in += s.in;
       b.ca += s.ca;
       b.out += s.out;
       b.c += s.c;
       b.n += 1;
-      map.set(hourMs, b);
+      map.set(mapKey, b);
     }
     return [...map.values()];
   }
@@ -1071,7 +1089,7 @@ export class MeterCollector {
       this.cacheDirty = true;
       return { parsed, fetched: true };
     } catch {
-      if (!existing?.parsed) this.failedKeys.set(summary.id, key);
+      this.failedKeys.set(summary.id, { key, at: Date.now() });
       return { parsed: existing?.parsed || null, fetched: false };
     }
   }
@@ -1085,14 +1103,14 @@ export class MeterCollector {
       const models = this.extractListedModels(description);
       const family = this.resolvePoolFamily(displayName, description);
       const shortPrefix = this.poolShortPrefix({ family, name: displayName });
-      const poolChats =
-        groups.length > 1
-          ? conversations.filter((c) => {
-              const f = this.resolveModelFamily(c.activeModel);
-              return f === family || f === 'other';
-            })
-          : conversations;
-      const bucketsAll = poolChats.flatMap((c) => c.stepBuckets || []);
+      // Match per model, not per chat: one chat can switch between models in different pools.
+      const bucketsAll = conversations
+        .flatMap((c) => c.stepBuckets || [])
+        .filter((hb) => {
+          if (groups.length <= 1) return true;
+          const f = this.resolveModelFamily(hb.m);
+          return f === family || f === 'other';
+        });
       const buckets = (group.buckets || []).map((b) => {
         const is5h = b.window === '5h' || /5h/i.test(b.bucketId || '');
         const windowMs = is5h ? WINDOW_5H_MS : WINDOW_WEEK_MS;
@@ -1116,7 +1134,7 @@ export class MeterCollector {
         let cycleCostUsd = 0;
         let cycleCalls = 0;
         for (const hb of bucketsAll) {
-          if (hb.h + 3600_000 >= cycleStartMs && hb.h <= nowMs + 60_000) {
+          if (hb.h + STEP_BUCKET_MS > cycleStartMs && hb.h <= nowMs + 60_000) {
             cycleTokens += hb.in + hb.ca + hb.out;
             cycleCostUsd += hb.c;
             cycleCalls += hb.n;
@@ -1356,13 +1374,16 @@ export class MeterCollector {
     for (const s of index) {
       const key = `${s.stepCount}:${s.lastModifiedTime}`;
       const cached = this.cache.get(s.id);
+      const failed = this.failedKeys.get(s.id);
       if (cached && cached.key === key) {
         cached.parsed.title = s.title;
         cached.parsed.status = s.status;
         cached.parsed.isRunning = String(s.status || '').includes('RUNNING');
         validChats.push(cached.parsed);
-      } else if (!cached?.parsed && this.failedKeys.get(s.id) === key) {
-        skipped += 1;
+      } else if (failed?.key === key && nowMs - failed.at < FETCH_RETRY_MS) {
+        // Back off briefly after a failed fetch, then try again.
+        if (cached?.parsed) validChats.push(cached.parsed);
+        else skipped += 1;
       } else if (
         s.id === this.preferredChatId ||
         String(s.status || '').includes('RUNNING') ||
