@@ -296,7 +296,7 @@ function computeLiveMetrics(b, usablePct, remMs, is5h) {
       };
     }
     const burnRatio = safePerDay > 0 ? used24h / safePerDay : 99;
-    const liveBurnLabel = burnRatio > 1.5 ? 'Bleeding' : burnRatio > 1.15 ? 'Burning' : 'Normal';
+    const liveBurnLabel = burnRatio > 1.5 ? 'Heavy' : burnRatio > 1.15 ? 'Fast' : 'Normal';
     const liveBurnTone = burnRatio > 1.5 ? 'red' : burnRatio > 1.15 ? 'amber' : 'green';
     return {
       actualRatePerHr: used24h / 24,
@@ -354,7 +354,7 @@ function computeLiveMetrics(b, usablePct, remMs, is5h) {
   }
 
   const burnRatio = safeRatePerHr > 0 ? actualRatePerHr / safeRatePerHr : 99;
-  const liveBurnLabel = burnRatio > 1.5 ? 'Bleeding' : burnRatio > 1.15 ? 'Burning' : 'Normal';
+  const liveBurnLabel = burnRatio > 1.5 ? 'Heavy' : burnRatio > 1.15 ? 'Fast' : 'Normal';
   const liveBurnTone = burnRatio > 1.5 ? 'red' : burnRatio > 1.15 ? 'amber' : 'green';
 
   const dryMs = (usablePct / actualRatePerHr) * 3600_000;

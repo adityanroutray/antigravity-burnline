@@ -7,8 +7,8 @@
 <style>
   :root {
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif;
-    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, Menlo, monospace;
 
     --bg: #F5F5F7;
     --surface: rgba(255, 255, 255, 0.88);
@@ -149,7 +149,9 @@
   .status-dot.updating { background: var(--amber); animation: pulse-live 0.9s ease-in-out infinite; }
   .status-dot.offline { background: var(--text-3); }
   @keyframes pulse-live { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
-  .brand-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+  .brand-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; white-space: nowrap; }
+  .brand-version { font-family: var(--mono); font-size: 9.5px; font-weight: 500; color: var(--text-3); line-height: 1.15; letter-spacing: 0.02em; }
   .brand-sub { font-size: 11px; color: var(--text-3); white-space: nowrap; }
   .controls-right { display: flex; align-items: center; gap: 6px; }
 
@@ -701,32 +703,8 @@
     text-decoration: none;
   }
   .ar-credit:hover::after { transform: scaleX(1); }
-  .sw-credit {
-    position: relative;
-    display: inline-block;
-    font-size: inherit;
-    font-weight: 700;
-    line-height: inherit;
-    letter-spacing: 0;
-    text-decoration: none;
-    transition: opacity 0.3s var(--ease-out);
-  }
-  .sw-credit::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    width: 100%;
-    height: 2px;
-    background: #0a84ff;
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.4s var(--ease-out);
-  }
-  .sw-credit:hover { opacity: 0.82; text-decoration: none; }
-  .sw-credit:hover::after { transform: scaleX(1); }
-  .sw-credit .o { color: #fe6a06; }
-  .sw-credit .b { color: #0a84ff; }
+  .gh-credit { display: inline-flex; align-items: center; gap: 5px; }
+  .gh-credit svg { width: 12px; height: 12px; flex-shrink: 0; opacity: 0.85; }
   .empty { text-align: center; padding: 20px 12px; color: var(--text-3); font-size: 12px; }
   .hidden { display: none !important; }
   .tone-good { color: var(--green); }
@@ -779,7 +757,10 @@
           <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#hdrArch)"/>
         </g>
       </svg>
-      <span class="brand-title">Antigravity Burnline</span>
+      <div class="brand-text">
+        <span class="brand-title">Antigravity Burnline</span>
+        <span id="brandVersion" class="brand-version">v1.0.3</span>
+      </div>
       <span id="statusPill" class="status-pill"><span id="statusDot" class="status-dot"></span><span id="syncText">Connecting…</span></span>
     </div>
     <div class="controls-right">
@@ -971,6 +952,13 @@
             <button data-refresh="10000">10s</button>
           </div>
         </div>
+        <div class="set-row">
+          <div class="set-label"><span class="set-title">Updates</span><span id="updateStatusDesc" class="set-desc">Manual check on GitHub (never runs in background)</span></div>
+          <div style="display:inline-flex;align-items:center;gap:6px;flex-shrink:0;">
+            <a id="updateDownloadLink" class="mini-btn hidden" href="https://github.com/adityanroutray/antigravity-burnline/releases/latest" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Download</a>
+            <button id="checkUpdateBtn" class="mini-btn">Check</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -978,13 +966,14 @@
   <footer class="footer">
     <div class="credit">
       <span>
-        Deployed by
+        Star on
         <a
-          href="https://scaleweb.in"
+          href="https://github.com/adityanroutray/antigravity-burnline"
           target="_blank"
           rel="noopener noreferrer"
-          class="sw-credit"
-        ><span class="o">Scale</span><span class="b">Web.in</span></a>
+          class="ar-credit gh-credit"
+          title="Star Antigravity Burnline on GitHub"
+        >GitHub <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       </span>
     </div>
     <div class="credit" style="text-align:right;">
@@ -2058,6 +2047,10 @@
 
   function updateStatusPill() {
     const d = state.data;
+    if (d?.version) {
+      const verEl = document.getElementById('brandVersion');
+      if (verEl) verEl.textContent = `v${d.version}`;
+    }
     const pill = document.getElementById('statusPill');
     const dot = document.getElementById('statusDot');
     const sync = document.getElementById('syncText');
@@ -2276,6 +2269,36 @@
       btn.textContent = 'Err';
     }
     setTimeout(() => { btn.textContent = 'Live'; }, 1200);
+  });
+  document.getElementById('checkUpdateBtn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const desc = document.getElementById('updateStatusDesc');
+    const link = document.getElementById('updateDownloadLink');
+    btn.disabled = true;
+    btn.textContent = '…';
+    if (desc) desc.textContent = 'Checking GitHub releases…';
+    try {
+      const r = await apiPost('/api/check-update');
+      const j = await r.json();
+      if (!j.ok) {
+        if (desc) desc.textContent = j.error || 'Could not reach GitHub';
+        btn.textContent = 'Retry';
+      } else if (j.updateAvailable) {
+        if (desc) desc.textContent = `v${j.latest} is available (you have v${j.current})`;
+        if (link) { link.href = j.url; link.classList.remove('hidden'); }
+        btn.textContent = 'Check';
+      } else {
+        if (desc) desc.textContent = `Up to date (v${j.current || j.latest})`;
+        if (link) link.classList.add('hidden');
+        btn.textContent = 'OK';
+        setTimeout(() => { btn.textContent = 'Check'; }, 1800);
+      }
+    } catch {
+      if (desc) desc.textContent = 'Could not reach GitHub';
+      btn.textContent = 'Retry';
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   async function triggerRelaunch(e) {

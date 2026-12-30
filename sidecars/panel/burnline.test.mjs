@@ -42,7 +42,7 @@ test('Weekly on-track, spare, plenty left, fast, too fast (no recent burn)', () 
 });
 
 test('Weekly Liveburn compares real 24h usage directly against safe %/day (never 2h × 24)', () => {
-  // Normal 2h coding session: 7% used in 24h while safe is 15.5%/day -> Normal (NOT Bleeding!).
+  // Normal 2h coding session: 7% used in 24h while safe is 15.5%/day -> Normal (NOT Heavy!).
   const normal = computeBurnline({
     window: 'weekly',
     remainingPct: 93,
@@ -56,8 +56,8 @@ test('Weekly Liveburn compares real 24h usage directly against safe %/day (never
   assert.equal(normal.liveBurnLabel, 'Normal');
   assert.equal(normal.liveBurnTone, 'green');
 
-  // Heavy day: 35% used in 24h while safe is 24.3%/day (85% / 3.5d) -> 1.44x -> Burning!
-  const burning = computeBurnline({
+  // Heavy day: 35% used in 24h while safe is 24.3%/day (85% / 3.5d) -> 1.44x -> Fast!
+  const fast = computeBurnline({
     window: 'weekly',
     remainingPct: 85,
     expectedRemainingPct: 50,
@@ -65,11 +65,11 @@ test('Weekly Liveburn compares real 24h usage directly against safe %/day (never
     resetMs: Date.now() + 3.5 * D,
     usedLast24hPct: 35,
   });
-  assert.equal(burning.liveBurnLabel, 'Burning');
-  assert.equal(burning.liveBurnTone, 'amber');
+  assert.equal(fast.liveBurnLabel, 'Fast');
+  assert.equal(fast.liveBurnTone, 'amber');
 
-  // Massive day: 45% used in 24h while safe is 24.3%/day -> 1.85x -> Bleeding!
-  const bleeding = computeBurnline({
+  // Massive day: 45% used in 24h while safe is 24.3%/day -> 1.85x -> Heavy!
+  const heavy = computeBurnline({
     window: 'weekly',
     remainingPct: 85,
     expectedRemainingPct: 50,
@@ -77,9 +77,9 @@ test('Weekly Liveburn compares real 24h usage directly against safe %/day (never
     resetMs: Date.now() + 3.5 * D,
     usedLast24hPct: 45,
   });
-  assert.equal(bleeding.tone, 'blue');
-  assert.equal(bleeding.liveBurnLabel, 'Bleeding');
-  assert.equal(bleeding.liveBurnTone, 'red');
+  assert.equal(heavy.tone, 'blue');
+  assert.equal(heavy.liveBurnLabel, 'Heavy');
+  assert.equal(heavy.liveBurnTone, 'red');
 });
 
 test('Day-4 Weekly resting (0 recent 24h burn) stays Blue Plenty left with Idle Liveburn', () => {
@@ -109,7 +109,7 @@ test('5-Hour active sprint keeps Burnline 1-5 pure while Live burn & Runway flag
   assert.equal(bl.tone, 'amber');
   assert.equal(bl.label, 'Fast (15% ahead)');
   assert.equal(bl.liveBurnTone, 'red');
-  assert.equal(bl.liveBurnLabel, 'Bleeding');
+  assert.equal(bl.liveBurnLabel, 'Heavy');
   assert.equal(bl.runwayLabel, 'Dry in 1h 51m (2h 9m early)');
   assert.equal(bl.runwayTone, 'red');
 });
@@ -137,7 +137,7 @@ test('5-Hour sudden blowout (>=10% used in <15m) flags Live burn Red immediately
   });
   assert.equal(bl.tone, 'amber');
   assert.equal(bl.liveBurnTone, 'red');
-  assert.equal(bl.liveBurnLabel, 'Bleeding');
+  assert.equal(bl.liveBurnLabel, 'Heavy');
   assert.match(bl.runwayLabel, /^Dry in /);
 });
 
@@ -334,7 +334,7 @@ test('recordQuotaSample and computeRecentBurnRate track rolling speed, idle, and
   assert.equal(samples[0].rem, 100);
 });
 
-test('5-Hour final 15 minutes does not falsely flag Burning when remaining lasts past reset', () => {
+test('5-Hour final 15 minutes does not falsely flag Fast when remaining lasts past reset', () => {
   const b5 = {
     window: '5h',
     remainingPct: 5,
@@ -348,12 +348,12 @@ test('5-Hour final 15 minutes does not falsely flag Burning when remaining lasts
   assert.equal(bl.liveBurnTone, 'green');
   assert.equal(bl.safePace, '~5% left in 5m');
 
-  // If burning faster than remaining can last (120%/hr with 5% and 5m left -> dry in 2.5m), flag Bleeding
+  // If burning faster than remaining can last (120%/hr with 5% and 5m left -> dry in 2.5m), flag Heavy
   const blFast = computeBurnline({ ...b5, recentBurnRatePerHr: 120 }, null);
-  assert.equal(blFast.liveBurnLabel, 'Bleeding');
+  assert.equal(blFast.liveBurnLabel, 'Heavy');
   assert.equal(blFast.liveBurnTone, 'red');
 
-  // When reset timer has hit 0, stay Idle instead of Bleeding
+  // When reset timer has hit 0, stay Idle instead of Heavy
   const blDone = computeBurnline({ ...b5, remainingMs: 0, recentBurnRatePerHr: 120 }, null);
   assert.equal(blDone.liveBurnLabel, 'Idle');
   assert.equal(blDone.safePace, 'Resetting soon');

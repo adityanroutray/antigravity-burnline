@@ -15,6 +15,13 @@ import { MeterCollector } from './collector.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PANEL_HTML_PATH = join(HERE, 'panel.html');
+const PLUGIN_VERSION = (() => {
+  try {
+    return JSON.parse(readFileSync(join(HERE, '..', '..', 'plugin.json'), 'utf8')).version || '';
+  } catch {
+    return '';
+  }
+})();
 const NO_STORE = { 'Cache-Control': 'no-store, no-cache, must-revalidate' };
 
 const DATA_DIR =
@@ -220,6 +227,7 @@ async function getStatsPayload() {
     const snap = await collector.collect();
     return {
       ...snap,
+      version: PLUGIN_VERSION,
       prefs,
       overlayStatus: getOverlayStatus(),
     };
@@ -228,6 +236,7 @@ async function getStatsPayload() {
       ok: false,
       error: err?.message || 'Unable to reach Antigravity language server',
       updatedAt: Date.now(),
+      version: PLUGIN_VERSION,
       prefs,
       overlayStatus: getOverlayStatus(),
       quotaPools: [],
@@ -265,6 +274,47 @@ async function fetchLiveInrRate() {
     return { ok: true, inrRate: prefs.inrRate, prefs };
   } catch (err) {
     return { ok: false, error: err?.message || 'Failed to fetch FX rate' };
+  }
+}
+
+function compareSemver(a, b) {
+  const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < 3; i++) {
+    if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) > (pb[i] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+
+async function checkForUpdates() {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch('https://api.github.com/repos/adityanroutray/antigravity-burnline/releases/latest', {
+      signal: ctrl.signal,
+      headers: {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': `antigravity-burnline/${PLUGIN_VERSION || '0'}`,
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const j = await res.json();
+    const latest = String(j?.tag_name || '').replace(/^v/i, '');
+    if (!latest) throw new Error('No release tag found');
+    const url = typeof j?.html_url === 'string' && j.html_url.startsWith('https://github.com/')
+      ? j.html_url
+      : 'https://github.com/adityanroutray/antigravity-burnline/releases/latest';
+    return {
+      ok: true,
+      current: PLUGIN_VERSION,
+      latest,
+      updateAvailable: compareSemver(latest, PLUGIN_VERSION) > 0,
+      url,
+    };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Failed to check updates' };
+  } finally {
+    clearTimeout(t);
   }
 }
 
@@ -408,6 +458,12 @@ if (isPreview) {
       res.end(JSON.stringify(out));
       return;
     }
+    if (url.pathname === '/api/check-update' && req.method === 'POST') {
+      const out = await checkForUpdates();
+      res.writeHead(200, { 'Content-Type': 'application/json', ...NO_STORE });
+      res.end(JSON.stringify(out));
+      return;
+    }
     if (url.pathname === '/api/reset-cache' && req.method === 'POST') {
       collector.resetCache();
       res.writeHead(200, { 'Content-Type': 'application/json', ...NO_STORE });
@@ -453,6 +509,7 @@ if (isPreview) {
 
   app.api('/api/prefs', async (data) => updatePrefs(data || {}), 'POST');
   app.api('/api/fx', async () => fetchLiveInrRate(), 'POST');
+  app.api('/api/check-update', async () => checkForUpdates(), 'POST');
   app.api('/api/reset-cache', async () => {
     collector.resetCache();
     return { ok: true };

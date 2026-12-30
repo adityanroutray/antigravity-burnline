@@ -1,7 +1,7 @@
 {
   "name": "antigravity-meter",
   "displayName": "Antigravity Burnline",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Minimal Apple-style monitor for live model quotas (5h & weekly), context window breakdown, speed, token usage, and per-chat spend.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
