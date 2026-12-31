@@ -93,7 +93,7 @@ See all releases on [GitHub Releases](https://github.com/adityanroutray/antigrav
 
 Questions or feature requests? Reach out at [adityanroutray.online/#contact](https://adityanroutray.online/#contact).
 
-<a href="https://buymeatea.in/adityanroutray"><img src="https://buymeatea.in/api/button?style=clean&size=sm" alt="Buy me a tea" height="20" /></a>
+<a href="https://buymeatea.in/adityanroutray"><img src="https://buymeatea.in/api/button?style=clean&size=sm" alt="Buy me a tea" height="24" /></a>
 
 ## License
 
